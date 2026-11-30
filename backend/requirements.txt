@@ -1,1 +1,6 @@
-# Enumerar aquí las dependencias Python necesarias para el backend.
+beautifulsoup4==4.12.3
+fastapi==0.115.6
+httpx==0.28.1
+pytest==8.3.4
+requests==2.32.3
+uvicorn==0.34.0
