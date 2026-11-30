@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sugerencias y corrección ortográfica — Luma Search</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7041C6',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#4B278C',
+        'on-primary-dark': '#FFFFFF',
+        'primary-hover': '#5E32B0',
+        'lavender': '#E9DDFB',
+        'on-lavender': '#292335',
+        'lilac': '#F4EFFC',
+        'on-lilac': '#292335',
+        'surface': '#FAF9FC',
+        'on-surface': '#292335',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#292335',
+        'surface-container-low': '#F4EFFC',
+        'surface-container': '#E9DDFB',
+        'on-surface-variant': '#625C6B',
+        'text-muted': '#6D6678',
+        'outline': '#D8CEE8',
+        'outline-variant': '#EAE3F5',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barra superior -->
+    <header class="sticky top-0 z-30 bg-surface/95 border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="../home-search/BuscadorPrincipal.html" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-md bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="5.5" stroke="#FFFFFF" stroke-width="2.2"></circle>
+              <path d="M15 15L19.5 19.5" stroke="#E9DDFB" stroke-width="2.4" stroke-linecap="round"></path>
+              <circle cx="10.5" cy="10.5" r="2" fill="#E9DDFB"></circle>
+            </svg>
+          </div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface tracking-tight">Luma <span class="text-primary">Search</span></span>
+        </a>
+
+        <nav aria-label="Navegación principal" class="flex items-center gap-1 sm:gap-2">
+          <a href="../home-search/BuscadorPrincipal.html" class="px-3 py-1.5 rounded-md bg-lilac text-primary-dark font-label text-label-lg">
+            <span data-design-text-token="label-lg">Buscador</span>
+          </a>
+          <a href="../advanced-search/BusquedaAvanzada.html" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:bg-lilac hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Búsqueda avanzada</span>
+          </a>
+          <a href="../about-project/InformacionProyecto.html" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:bg-lilac hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Sobre el proyecto</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Estado interactivo de autocompletado y corrección ortográfica -->
+    <main class="flex-1 flex flex-col items-center justify-center px-gutter-md md:px-gutter-lg py-section">
+      <div class="w-full max-w-3xl mx-auto flex flex-col items-center gap-gutter-lg">
+        <div class="text-center flex flex-col items-center gap-gutter-sm">
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            Encuentra lo que buscas
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-xl text-pretty">
+            Sugerencias en tiempo real y corrección ortográfica automática al escribir tu consulta.
+          </p>
+        </div>
+
+        <div class="w-full">
+          <!-- COMPONENT: searchbar-with-suggestions -->
+          <form data-component-id="searchbar-with-suggestions" data-component-type="searchbar" data-component-variant="with-suggestions" role="search" action="../search-results/ResultadosBusqueda.html" class="w-full bg-surface-card border-2 border-primary rounded-lg shadow-[0_16px_40px_rgba(112,65,198,0.12)] overflow-hidden">
+            <!-- Campo de entrada con texto con error ortográfico -->
+            <div class="flex items-center gap-3 px-5 py-3.5 border-b border-outline-variant">
+              <span class="material-symbols-outlined text-[22px] text-primary shrink-0" aria-hidden="true">search</span>
+              <input id="spellcheck-search-input" type="search" aria-label="Buscar en Luma Search" value="inteligencia artifical" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="spellcheck-suggestions" class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-on-surface focus:ring-0">
+              <button type="button" aria-label="Limpiar consulta" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-text-muted hover:bg-lilac hover:text-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+              </button>
+              <button type="submit" aria-label="Ejecutar búsqueda" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-gradient-to-r from-primary to-primary-dark text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change shrink-0">
+                <span data-design-text-token="label-lg">Buscar</span>
+              </button>
+            </div>
+
+            <!-- Banner integrado de corrección ortográfica -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 bg-lilac border-b border-lavender">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">spellcheck</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                  ¿Quisiste decir
+                  <a href="../search-results/ResultadosBusqueda.html" class="font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:text-primary-dark">
+                    inteligencia artificial
+                  </a>?
+                </p>
+              </div>
+              <a href="../search-results/ResultadosBusqueda.html" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-card border border-lavender text-primary-dark font-label text-label-md hover:bg-lavender transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Aplicar corrección</span>
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+
+            <!-- Lista desplegable con sugerencias y texto coincidente resaltado -->
+            <ul id="spellcheck-suggestions" role="listbox" aria-label="Sugerencias de búsqueda" class="py-1.5 divide-y divide-outline-variant/50">
+              <li role="option" class="flex items-center justify-between gap-3 px-5 py-2.5 bg-lilac/50 hover:bg-lilac cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">auto_awesome</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                    <strong class="font-semibold text-primary-dark bg-lavender/70 px-1 rounded-sm">inteligencia artificial</strong>
+                  </span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary-dark">Corrección sugerida</span>
+              </li>
+              <li role="option" class="flex items-center justify-between gap-3 px-5 py-2.5 hover:bg-lilac cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">search</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                    <strong class="font-semibold text-primary-dark">inteligencia</strong> emocional en el trabajo
+                  </span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">318 docs</span>
+              </li>
+              <li role="option" class="flex items-center justify-between gap-3 px-5 py-2.5 hover:bg-lilac cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">search</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                    <strong class="font-semibold text-primary-dark">inteligencia</strong> artificial generativa y educación
+                  </span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">642 docs</span>
+              </li>
+              <li role="option" class="flex items-center justify-between gap-3 px-5 py-2.5 hover:bg-lilac cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[18px] text-text-muted" aria-hidden="true">history</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                    <strong class="font-semibold text-primary-dark">inteligencia</strong> artificial modelos de lenguaje
+                  </span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-muted">Reciente</span>
+              </li>
+            </ul>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <footer class="border-t border-outline-variant bg-surface-card/60">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
+          Luma Search · Motor de recuperación de información en español
+        </p>
+        <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">
+          Vue.js 3 · FastAPI · Apache Solr
+        </p>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

@@ -1,4 +1,5 @@
 from typing import Any, Dict, Iterable, Mapping, Optional
+from urllib.parse import quote
 
 import requests
 
@@ -13,6 +14,17 @@ class SolrClient:
     def execute_query(self, params: Mapping[str, Any]) -> Dict[str, Any]:
         response = requests.get(
             f"{self.base_url}/select",
+            params=dict(params),
+            timeout=self.timeout,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    def execute_handler(self, handler: str, params: Mapping[str, Any]) -> Dict[str, Any]:
+        if not handler or "/" in handler:
+            raise ValueError("El handler de Solr debe ser un nombre simple")
+        response = requests.get(
+            f"{self.base_url}/{quote(handler, safe='')}",
             params=dict(params),
             timeout=self.timeout,
         )
@@ -47,6 +59,10 @@ def get_solr_client() -> SolrClient:
 
 def execute_query(params: Dict[str, Any]) -> Dict[str, Any]:
     return get_solr_client().execute_query(params)
+
+
+def execute_handler(handler: str, params: Dict[str, Any]) -> Dict[str, Any]:
+    return get_solr_client().execute_handler(handler, params)
 
 
 def add_documents(documents: Iterable[Dict[str, Any]]) -> bool:

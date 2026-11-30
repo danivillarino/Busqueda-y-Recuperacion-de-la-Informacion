@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resultados con filtros activos y corrección — Luma Search</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7041C6',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#4B278C',
+        'on-primary-dark': '#FFFFFF',
+        'primary-hover': '#5E32B0',
+        'lavender': '#E9DDFB',
+        'on-lavender': '#292335',
+        'lilac': '#F4EFFC',
+        'on-lilac': '#292335',
+        'surface': '#FAF9FC',
+        'on-surface': '#292335',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#292335',
+        'surface-container-low': '#F4EFFC',
+        'surface-container': '#E9DDFB',
+        'on-surface-variant': '#625C6B',
+        'text-muted': '#6D6678',
+        'outline': '#D8CEE8',
+        'outline-variant': '#EAE3F5',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barra superior -->
+    <header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant shadow-[0_2px_10px_rgba(41,35,53,0.03)]">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-gutter-md">
+        <a href="../home-search/BuscadorPrincipal.html" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-md bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="5.5" stroke="#FFFFFF" stroke-width="2.2"></circle>
+              <path d="M15 15L19.5 19.5" stroke="#E9DDFB" stroke-width="2.4" stroke-linecap="round"></path>
+              <circle cx="10.5" cy="10.5" r="2" fill="#E9DDFB"></circle>
+            </svg>
+          </div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface tracking-tight">Luma <span class="text-primary">Search</span></span>
+        </a>
+
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="order-3 lg:order-2 flex items-center gap-2 w-full lg:max-w-xl bg-surface border border-outline rounded-full pl-4 pr-1.5 py-1.5 focus-within:bg-surface-card focus-within:border-primary focus-within:ring-2 focus-within:ring-lavender">
+          <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">search</span>
+          <input type="search" aria-label="Consulta de búsqueda" value="inteligencia artifical" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface focus:ring-0">
+          <button type="submit" class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover shrink-0">
+            <span data-design-text-token="label-lg">Buscar</span>
+          </button>
+        </form>
+
+        <nav aria-label="Navegación principal" class="order-2 lg:order-3 flex items-center gap-1 sm:gap-2 shrink-0">
+          <a href="../advanced-search/BusquedaAvanzada.html" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:bg-lilac hover:text-primary-dark font-label text-label-lg">
+            <span data-design-text-token="label-lg">Búsqueda avanzada</span>
+          </a>
+          <a href="../about-project/InformacionProyecto.html" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:bg-lilac hover:text-primary-dark font-label text-label-lg">
+            <span data-design-text-token="label-lg">Sobre el proyecto</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Panel lateral con filtros activos marcados -->
+        <aside aria-label="Filtros de búsqueda" class="lg:col-span-3 bg-surface-card border border-outline-variant rounded-lg p-5 shadow-[0_2px_8px_rgba(41,35,53,0.03)] flex flex-col gap-5">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-outline-variant">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">filter_list</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Filtros (3)</h2>
+            </div>
+            <a href="../search-results/ResultadosBusqueda.html" class="font-label text-label-md text-primary hover:text-primary-dark hover:underline">
+              <span data-design-text-token="label-md">Limpiar filtros</span>
+            </a>
+          </div>
+
+          <fieldset class="flex flex-col gap-2.5">
+            <legend data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface mb-1">Categoría</legend>
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <input type="checkbox" checked class="rounded-sm border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-primary-dark">Tecnología</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary-dark tabular-nums">18</span>
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <input type="checkbox" class="rounded-sm border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Ciencia e investigación</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">6</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="flex flex-col gap-2.5 pt-4 border-t border-outline-variant">
+            <legend data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface mb-1">Dominio o sitio web</legend>
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <input type="checkbox" checked class="rounded-sm border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-primary-dark">csic.es</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary-dark tabular-nums">18</span>
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <input type="checkbox" class="rounded-sm border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">xataka.com</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted tabular-nums">0</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="flex flex-col gap-2.5 pt-4 border-t border-outline-variant">
+            <legend data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface mb-1">Idioma</legend>
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <input type="radio" name="idioma-activo" checked class="border-outline text-primary focus:ring-primary">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-primary-dark">Español</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary-dark tabular-nums">18</span>
+            </label>
+          </fieldset>
+        </aside>
+
+        <!-- Resultados con banner de corrección ortográfica + chips activos -->
+        <section aria-label="Resultados filtrados" class="lg:col-span-9 flex flex-col gap-gutter-md">
+          <!-- Corrección ortográfica disponible -->
+          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg bg-lilac border border-lavender">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">spellcheck</span>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                Mostrando resultados para <span class="font-medium">inteligencia artifical</span>. ¿Quisiste decir
+                <a href="../search-results/ResultadosBusqueda.html" class="font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:text-primary-dark">inteligencia artificial</a>?
+              </p>
+            </div>
+            <a href="../search-results/ResultadosBusqueda.html" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-card border border-lavender text-primary-dark font-label text-label-md hover:bg-lavender">
+              <span data-design-text-token="label-md">Buscar término correcto</span>
+            </a>
+          </div>
+
+          <!-- Chips de filtros activos -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-muted mr-1">Filtros activos:</span>
+            <!-- COMPONENT: chip-input -->
+            <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-lilac border border-lavender text-primary-dark font-label text-label-md">
+              <span data-design-text-token="label-md">Categoría: Tecnología</span>
+              <button type="button" aria-label="Quitar filtro Categoría: Tecnología" class="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-lavender text-primary-dark">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+              </button>
+            </span>
+            <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-lilac border border-lavender text-primary-dark font-label text-label-md">
+              <span data-design-text-token="label-md">Dominio: csic.es</span>
+              <button type="button" aria-label="Quitar filtro Dominio: csic.es" class="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-lavender text-primary-dark">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+              </button>
+            </span>
+            <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-lilac border border-lavender text-primary-dark font-label text-label-md">
+              <span data-design-text-token="label-md">Idioma: Español</span>
+              <button type="button" aria-label="Quitar filtro Idioma: Español" class="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-lavender text-primary-dark">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+              </button>
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              <strong class="font-semibold text-on-surface tabular-nums">18</strong> resultados filtrados en <span class="font-mono text-mono-sm text-primary-dark tabular-nums">0,08 s</span>
+            </p>
+          </div>
+
+          <!-- Tarjetas filtradas -->
+          <div class="flex flex-col gap-gutter-md">
+            <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-card border border-outline-variant rounded-lg p-5 shadow-[0_2px_8px_rgba(41,35,53,0.03)] hover:border-lavender">
+              <header class="flex flex-wrap items-start justify-between gap-3 mb-2">
+                <div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-dark mb-0.5">csic.es › tecnologia › sistemas-recuperacion</p>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">
+                    <a href="#doc-f1">Arquitectura de indexación distribuida con Apache Solr e inteligencia artificial</a>
+                  </h3>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-lilac text-primary-dark tabular-nums shrink-0">Relevancia 0.96</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty mb-3">
+                Implementación de analizadores morfológicos en español combinados con modelos de <mark class="bg-lavender text-primary-dark px-1 rounded-sm font-medium">inteligencia artificial</mark> para mejorar el ordenamiento de documentos científicos.
+              </p>
+              <footer class="flex items-center gap-4 text-text-muted">
+                <span data-design-text-token="label-md" class="font-label text-label-md inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">calendar_today</span>
+                  Indexado: 15 nov 2026
+                </span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Tecnología</span>
+              </footer>
+            </article>
+
+            <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-card border border-outline-variant rounded-lg p-5 shadow-[0_2px_8px_rgba(41,35,53,0.03)] hover:border-lavender">
+              <header class="flex flex-wrap items-start justify-between gap-3 mb-2">
+                <div>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-primary-dark mb-0.5">csic.es › tecnologia › nlp-corpus-hispanico</p>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">
+                    <a href="#doc-f2">Evaluación de corpus abiertos para inteligencia artificial en castellano</a>
+                  </h3>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-full bg-lilac text-primary-dark tabular-nums shrink-0">Relevancia 0.91</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty mb-3">
+                Resultados experimentales de técnicas de <mark class="bg-lavender text-primary-dark px-1 rounded-sm font-medium">inteligencia artificial</mark> aplicadas a repositorios institucionales y bibliotecas digitales.
+              </p>
+              <footer class="flex items-center gap-4 text-text-muted">
+                <span data-design-text-token="label-md" class="font-label text-label-md inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">calendar_today</span>
+                  Indexado: 09 nov 2026
+                </span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Tecnología</span>
+              </footer>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>
