@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sin resultados — Luma Search</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7041C6',
+        'on-primary': '#FFFFFF',
+        'primary-dark': '#4B278C',
+        'on-primary-dark': '#FFFFFF',
+        'primary-hover': '#5E32B0',
+        'lavender': '#E9DDFB',
+        'on-lavender': '#292335',
+        'lilac': '#F4EFFC',
+        'on-lilac': '#292335',
+        'surface': '#FAF9FC',
+        'on-surface': '#292335',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#292335',
+        'surface-container-low': '#F4EFFC',
+        'surface-container': '#E9DDFB',
+        'on-surface-variant': '#625C6B',
+        'text-muted': '#6D6678',
+        'outline': '#D8CEE8',
+        'outline-variant': '#EAE3F5',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barra superior compartida -->
+    <header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant shadow-[0_2px_10px_rgba(41,35,53,0.03)]">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-gutter-md">
+        <a href="../home-search/BuscadorPrincipal.html" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-md bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="5.5" stroke="#FFFFFF" stroke-width="2.2"></circle>
+              <path d="M15 15L19.5 19.5" stroke="#E9DDFB" stroke-width="2.4" stroke-linecap="round"></path>
+              <circle cx="10.5" cy="10.5" r="2" fill="#E9DDFB"></circle>
+            </svg>
+          </div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface tracking-tight">Luma <span class="text-primary">Search</span></span>
+        </a>
+
+        <form role="search" class="order-3 lg:order-2 flex items-center gap-2 w-full lg:max-w-xl bg-surface border border-outline rounded-full pl-4 pr-1.5 py-1.5 focus-within:bg-surface-card focus-within:border-primary focus-within:ring-2 focus-within:ring-lavender">
+          <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">search</span>
+          <input type="search" aria-label="Consulta de búsqueda" value="cuántica aplicada xk92" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface focus:ring-0">
+          <button type="submit" class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover shrink-0">
+            <span data-design-text-token="label-lg">Buscar</span>
+          </button>
+        </form>
+
+        <nav aria-label="Navegación principal" class="order-2 lg:order-3 flex items-center gap-1 sm:gap-2 shrink-0">
+          <a href="../advanced-search/BusquedaAvanzada.html" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:bg-lilac hover:text-primary-dark font-label text-label-lg">
+            <span data-design-text-token="label-lg">Búsqueda avanzada</span>
+          </a>
+          <a href="../about-project/InformacionProyecto.html" class="px-3 py-1.5 rounded-md text-on-surface-variant hover:bg-lilac hover:text-primary-dark font-label text-label-lg">
+            <span data-design-text-token="label-lg">Sobre el proyecto</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Estado vacío centrado -->
+    <main class="flex-1 flex items-center justify-center px-gutter-md md:px-gutter-lg py-section">
+      <div class="max-w-lg w-full bg-surface-card border border-outline-variant rounded-xl p-8 text-center shadow-[0_4px_20px_rgba(41,35,53,0.04)] flex flex-col items-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-lilac border border-lavender flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined text-[32px]" aria-hidden="true">search_off</span>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+            No encontramos resultados para tu consulta
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            No hay documentos indexados que coincidan con <strong class="text-on-surface font-medium">&#34;cuántica aplicada xk92&#34;</strong>.
+          </p>
+        </div>
+
+        <div class="w-full text-left bg-surface rounded-md border border-outline-variant p-4 flex flex-col gap-1.5">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary-dark">Sugerencias para mejorar la búsqueda</span>
+          <ul class="list-disc list-inside font-body text-body-sm text-on-surface-variant flex flex-col gap-1">
+            <li>Revisa que todas las palabras estén escritas correctamente.</li>
+            <li>Usa términos más generales o sinónimos en español.</li>
+            <li>Prueba eliminar filtros activos si tienes alguno aplicado.</li>
+          </ul>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <a href="../home-search/BuscadorPrincipal.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-gradient-to-r from-primary to-primary-dark text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+            <span data-design-text-token="label-lg">Probar otra consulta</span>
+          </a>
+          <a href="../advanced-search/BusquedaAvanzada.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-lilac text-primary-dark border border-lavender font-label text-label-lg hover:bg-lavender transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Ir a búsqueda avanzada</span>
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

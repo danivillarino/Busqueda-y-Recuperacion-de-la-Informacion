@@ -9,3 +9,17 @@ USER_AGENT = os.getenv(
     "USER_AGENT",
     "BusquedaRecuperacionCrawler/1.0 (+http://localhost)",
 )
+CORS_ORIGINS = tuple(
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if origin.strip()
+)
+ENABLE_CRAWLER_API = os.getenv("ENABLE_CRAWLER_API", "false").lower() == "true"
+CRAWLER_ALLOWED_HOSTS = tuple(
+    host.strip().lower()
+    for host in os.getenv("CRAWLER_ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+)
