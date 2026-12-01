@@ -1,14 +1,3 @@
-"""Pruebas del motor de búsqueda (Persona 3).
-
-1. UNITARIAS (sin Solr): se reemplaza ``execute_query`` por un Solr simulado
-   que guarda los parámetros recibidos y devuelve una respuesta fija. Se
-   comprueba qué se le pide a Solr y cómo se da formato a la respuesta.
-2. DE CONFIGURACIÓN (sin Solr): ``solr/config/solrconfig.xml`` es válido y
-   declara los componentes que usan Persona 3 y Persona 4.
-3. DE INTEGRACIÓN con Solr real (solo con ``SOLR_INTEGRATION=1``).
-
-Ejecutar desde ``backend/``:  python -m pytest tests/test_search.py -v
-"""
 
 import os
 import xml.etree.ElementTree as ET
@@ -19,9 +8,6 @@ import pytest
 from app.search import search_engine as se
 
 
-# ===========================================================================
-# Solr simulado
-# ===========================================================================
 
 
 def solr_response(docs=None, num_found=None, highlighting=None, facets=None):
@@ -43,7 +29,6 @@ def solr_response(docs=None, num_found=None, highlighting=None, facets=None):
 
 @pytest.fixture
 def fake_solr(monkeypatch):
-    """Sustituye a Solr. ``fake_solr.calls`` guarda los parámetros enviados."""
 
     class FakeSolr:
         def __init__(self):
@@ -88,11 +73,7 @@ DOC_2 = {
 }
 
 
-# ===========================================================================
-# 1. UNITARIAS
-# ===========================================================================
 
-# ---------------------------- Búsqueda general ----------------------------
 
 
 def test_search_documents_builds_weighted_edismax_query(fake_solr):
@@ -183,8 +164,6 @@ def test_invalid_query_error_is_value_error():
 def test_free_text_escapes_lucene_syntax(fake_solr, malicious):
     se.search_documents(malicious)
     q = fake_solr.params["q"]
-    # Ningún ":" ni "{" queda sin escapar: no hay consultas por campo ni
-    # parámetros locales.
     for index, char in enumerate(q):
         if char in ":{}[]^*":
             assert q[index - 1] == "\\", q
@@ -208,7 +187,6 @@ def test_invalid_sort_raises(fake_solr):
         se.search_documents("python", sort_by="titulo")
 
 
-# ---------------------------- Búsqueda booleana ---------------------------
 
 
 @pytest.mark.parametrize(
@@ -345,12 +323,10 @@ def test_boolean_invalid_query_raises_without_calling_solr(fake_solr):
 def test_get_search_results_detects_uppercase_operators(fake_solr):
     se.get_search_results("python AND java")
     assert fake_solr.params["defType"] == "lucene"
-    # En minúsculas es texto libre.
     se.get_search_results("python and java")
     assert fake_solr.params["defType"] == "edismax"
 
 
-# ---------------------------- Relevancia ponderada ------------------------
 
 
 def test_build_weighted_query_sets_qf():
@@ -383,14 +359,13 @@ def test_build_weighted_query_rejects_invalid_weights(weights):
 
 
 def test_weighted_search_uses_weights_and_score_order(fake_solr):
-    fake_solr.response = solr_response([DOC_2, DOC_1])  # desordenados a propósito
+    fake_solr.response = solr_response([DOC_2, DOC_1])
     result = se.weighted_search("python", {"title": 1, "description": 1, "content": 8})
     assert fake_solr.params["qf"] == "title^1 description^1 content^8"
     assert fake_solr.params["sort"].startswith("score desc")
     assert [doc["score"] for doc in result["results"]] == [4.52, 2.0]
 
 
-# ---------------------------- Facetas y filtros ---------------------------
 
 
 def test_get_facets_parses_counts(fake_solr):
@@ -462,7 +437,6 @@ def test_get_search_results_without_facets(fake_solr):
     assert "facet" not in fake_solr.params
 
 
-# ---------------------------- Snippets ------------------------------------
 
 
 def test_snippets_come_from_solr_highlighting(fake_solr):
@@ -481,7 +455,7 @@ def test_snippets_come_from_solr_highlighting(fake_solr):
     assert params["hl.encoder"] == "html"
     snippets = {doc["id"]: doc["snippet"] for doc in result["results"]}
     assert snippets[DOC_1["id"]] == "La <mark>programación</mark> en Python"
-    assert snippets[DOC_2["id"]] == ""  # sin resaltado ni descripción
+    assert snippets[DOC_2["id"]] == ""
 
 
 def test_snippet_fallback_is_escaped_description(fake_solr):
@@ -525,7 +499,6 @@ def test_generate_snippets_empty_input(fake_solr):
         se.generate_snippets("python", [str(i) for i in range(101)])
 
 
-# ---------------------------- Coordinación --------------------------------
 
 
 def test_sort_results_by_relevance_and_date():
@@ -535,7 +508,6 @@ def test_sort_results_by_relevance_and_date():
     assert [d["id"] for d in se.sort_results([new, undated, old], "relevance")] == [
         old["id"], "x", new["id"],
     ]
-    # La fecha con milisegundos es posterior aunque como texto sea "menor".
     assert [d["id"] for d in se.sort_results([old, undated, new], "date")] == [
         new["id"], old["id"], "x",
     ]
@@ -566,18 +538,15 @@ def test_expand_synonyms_false_uses_nosyn_fields(fake_solr):
     assert fake_solr.params["qf"] == "title_nosyn^5 description_nosyn^3 content_nosyn^1"
     se.get_search_results("coche AND rojo", expand_synonyms=False)
     assert fake_solr.params["q"] == f"(+{_term('coche', True)} +{_term('rojo', True)})"
-    # El resaltado sigue usando el campo original.
     assert fake_solr.params["hl.fl"] == "content"
 
 
 def test_query_is_never_expanded_in_python(fake_solr):
-    """Los sinónimos los expande Solr (Persona 2); aquí no se duplican."""
     se.get_search_results("coche")
     assert fake_solr.params["q"] == "coche"
 
 
 def test_api_contract_signatures():
-    """Las firmas acordadas en el documento de división no cambian."""
     import inspect
 
     expected = {
@@ -603,7 +572,6 @@ def test_api_contract_signatures():
 
 
 def test_api_routes_use_engine(fake_solr):
-    """El endpoint de Persona 4 funciona con este motor."""
     from fastapi.testclient import TestClient
 
     from app.main import app
@@ -632,9 +600,6 @@ def test_api_routes_use_engine(fake_solr):
     assert fake_solr.params["qf"] == "description^3 content^1"
 
 
-# ===========================================================================
-# 2. CONFIGURACIÓN DE SOLR
-# ===========================================================================
 
 CONFIG_DIR = Path(__file__).resolve().parents[2] / "solr" / "config"
 
@@ -663,8 +628,6 @@ def test_solrconfig_select_handler(solrconfig):
     assert defaults["hl.fl"] == "content"
     assert defaults["hl.fragsize"] == "150"
     assert defaults["hl.method"] == "unified"
-    # No se fija defType para no cambiar las consultas content:(...) de
-    # Persona 1 y Persona 2.
     assert "defType" not in defaults
     last = [s.text for s in select.findall("arr[@name='last-components']/str")]
     assert "spellcheck" in last
@@ -687,7 +650,6 @@ def test_solrconfig_spellcheck_and_suggest(solrconfig):
 
 
 def test_solrconfig_does_not_reference_generic_schema(solrconfig):
-    # ElementTree descarta los comentarios: solo se revisa la configuración.
     text = ET.tostring(solrconfig, encoding="unicode")
     assert "text_general" not in text and "_text_" not in text
     assert "add-unknown-fields-to-the-schema" not in text
@@ -696,11 +658,6 @@ def test_solrconfig_does_not_reference_generic_schema(solrconfig):
 
 
 def test_solrconfig_fields_exist_in_schema():
-    """Los campos y tipos que usa solrconfig.xml existen en managed-schema.
-
-    Se omite mientras managed-schema sea la plantilla vacía (antes de
-    integrar el trabajo de Persona 2).
-    """
     schema_text = (CONFIG_DIR / "managed-schema").read_text(encoding="utf-8")
     if "<schema" not in schema_text:
         pytest.skip("managed-schema aún no tiene el esquema de Persona 2")
@@ -713,14 +670,6 @@ def test_solrconfig_fields_exist_in_schema():
     assert "text_spell" in types
 
 
-# ===========================================================================
-# 3. INTEGRACIÓN CON SOLR REAL
-# ===========================================================================
-# Activar con:  SOLR_INTEGRATION=1 python -m pytest tests -v
-# Requiere Solr con el core "buscador_es" creado con solr/config (incluido el
-# managed-schema de Persona 2). Escribe documentos con id "test-persona3-*" y
-# los borra al terminar, también si una prueba falla. Usa palabras inventadas
-# (quetzalbit, xolotron, tlacuachin) para no depender del corpus real.
 
 integration = pytest.mark.skipif(
     os.getenv("SOLR_INTEGRATION") != "1",
@@ -834,9 +783,7 @@ def test_integration_facets_and_filters(indexed_docs):
     )
     assert set(_ids(result)) == {"test-persona3-1", "test-persona3-2"}
     assert result["total_results"] == 2
-    # La faceta de categoría ignora su propio filtro...
     assert result["facets"]["category"] == {"pruebas-p3-a": 2, "pruebas-p3-b": 1}
-    # ...pero las demás facetas respetan el filtro de categoría.
     assert result["facets"]["domain"] == {"a.persona3.test": 1, "b.persona3.test": 1}
 
     facets = se.get_facets("quetzalbit")
@@ -868,9 +815,7 @@ def test_integration_pagination_and_date_sort(indexed_docs):
 
 @integration
 def test_integration_accents_and_synonyms(indexed_docs):
-    # Sin acento y en plural también encuentra "Guía".
     assert "test-persona3-1" in _ids(se.search_documents("guias quetzalbit"))
-    # "coche" es sinónimo de "automóvil" en synonyms_es.txt (Persona 2).
     assert "test-persona3-4" in _ids(se.get_search_results("coche zorvantico"))
     assert _ids(se.get_search_results("coche zorvantico", expand_synonyms=False)) == []
 

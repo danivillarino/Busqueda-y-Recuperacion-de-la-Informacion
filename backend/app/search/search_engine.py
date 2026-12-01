@@ -1,27 +1,3 @@
-"""Persona 3: motor de búsqueda y recuperación de información.
-
-Todas las consultas pasan por ``app.solr_client.execute_query`` (``/select``)
-sobre la colección acordada (``buscador_es``). Este módulo solo construye los
-parámetros de Solr y da formato a la respuesta: la relevancia la calcula Solr
-(``score``), los snippets los genera el HighlightComponent y los sinónimos los
-expande el analizador ``text_es`` de Persona 2.
-
-Seguridad de las consultas
---------------------------
-El texto del usuario nunca se concatena tal cual en la consulta:
-
-* Búsqueda general y ponderada: ``edismax`` con ``uf=-*`` (no se permiten
-  consultas por campo como ``id:*``) y todos los caracteres especiales de
-  Lucene escapados. Las frases entre comillas se respetan si están balanceadas.
-* Búsqueda booleana: la consulta se analiza con una gramática propia
-  (términos, frases, paréntesis, AND/OR/NOT). Si no es válida se lanza
-  ``InvalidQueryError``. Si es válida se vuelve a escribir desde el árbol
-  sintáctico, con cada término entre comillas y con los campos y pesos
-  fijados por el backend, de modo que el usuario no puede inyectar campos,
-  parámetros locales (``{!...}``) ni funciones.
-* Los filtros solo aceptan ``category``, ``domain`` y ``language`` y sus
-  valores se envían entre comillas escapadas.
-"""
 
 from __future__ import annotations
 
@@ -34,9 +10,6 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 from app.solr_client import execute_query
 
 
-# --------------------------------------------------------------------------
-# Configuración acordada
-# --------------------------------------------------------------------------
 
 SEARCH_FIELDS: Tuple[str, ...] = ("title", "description", "content")
 DEFAULT_FIELD_WEIGHTS: Dict[str, float] = {
@@ -44,7 +17,6 @@ DEFAULT_FIELD_WEIGHTS: Dict[str, float] = {
     "description": 3.0,
     "content": 1.0,
 }
-# Campos sin sinónimos (copyField de Persona 2) para expand_synonyms=False.
 NOSYN_SUFFIX = "_nosyn"
 
 FACET_FIELDS: Tuple[str, ...] = ("category", "domain", "language")
@@ -59,7 +31,6 @@ HIGHLIGHT_PRE = "<mark>"
 HIGHLIGHT_POST = "</mark>"
 
 MATCH_ALL = "*:*"
-# 1-2 términos: todos obligatorios; 3-5: todos menos uno; más de 5: 75 %.
 MIN_SHOULD_MATCH = "2<-1 5<75%"
 FACET_LIMIT = 50
 
@@ -73,27 +44,20 @@ MAX_SNIPPET_IDS = 100
 
 
 class InvalidQueryError(ValueError):
-    """Consulta o parámetro inválido (la API debería responder 422)."""
+    pass
 
 
-# --------------------------------------------------------------------------
-# Utilidades de escape y validación
-# --------------------------------------------------------------------------
 
 _LUCENE_SPECIAL = re.compile(r'([+\-&|!(){}\[\]^"~*?:\\/])')
-# Operadores escritos en mayúsculas (detección en la búsqueda general).
 _OPERATOR_WORD = re.compile(r"(?<!\S)(?:AND|OR|NOT)(?!\S)")
-# En la búsqueda booleana también se aceptan en minúsculas.
 _OPERATOR_WORD_ANY_CASE = re.compile(r"(?<!\S)(?:AND|OR|NOT)(?!\S)", re.IGNORECASE)
 
 
 def _escape_term(text: str) -> str:
-    """Escapa todos los caracteres con significado especial en Lucene."""
     return _LUCENE_SPECIAL.sub(r"\\\1", text)
 
 
 def _quote(text: str) -> str:
-    """Devuelve ``text`` como frase de Lucene (entre comillas, escapada)."""
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
@@ -154,7 +118,7 @@ def _validate_weights(field_weights: Optional[Mapping[str, Any]]) -> Dict[str, f
             raise InvalidQueryError(
                 f"El peso de {field} debe estar entre 0 y {MAX_FIELD_WEIGHT:g}"
             )
-        if value > 0:  # Un peso 0 significa "no buscar en este campo".
+        if value > 0:
             weights[field] = value
     if not weights:
         raise InvalidQueryError("Al menos un peso debe ser mayor que 0")
@@ -204,11 +168,6 @@ def _normalize_filters(
 
 
 def _filter_queries(filters: Mapping[str, Sequence[str]]) -> List[str]:
-    """Un ``fq`` por campo (AND entre campos, OR entre valores del mismo campo).
-
-    Cada ``fq`` lleva una etiqueta para que su propia faceta lo excluya
-    (``{!ex=...}``) y así los conteos no se alteren al seleccionar un valor.
-    """
     queries = []
     for field, values in filters.items():
         joined = " OR ".join(_quote(value) for value in values)
@@ -216,18 +175,14 @@ def _filter_queries(filters: Mapping[str, Sequence[str]]) -> List[str]:
     return queries
 
 
-# --------------------------------------------------------------------------
-# Texto libre (búsqueda general y ponderada)
-# --------------------------------------------------------------------------
 
 
 def _split_terms(query: str) -> List[str]:
-    """Divide el texto en términos y frases (las comillas deben estar balanceadas)."""
     if query.count('"') % 2:
         query = query.replace('"', " ")
     terms: List[str] = []
     for index, part in enumerate(query.split('"')):
-        if index % 2:  # Dentro de comillas: frase completa.
+        if index % 2:
             phrase = " ".join(part.split())
             if phrase:
                 terms.append(phrase)
@@ -237,11 +192,10 @@ def _split_terms(query: str) -> List[str]:
 
 
 def _free_text_query(query: str) -> str:
-    """Convierte texto libre en una consulta edismax segura."""
     parts = []
     for term in _split_terms(query):
-        if term in BOOLEAN_OPERATORS:  # Solo en mayúsculas; "and" es un término.
-            continue  # Los operadores solo tienen efecto en la búsqueda booleana.
+        if term in BOOLEAN_OPERATORS:
+            continue
         parts.append(_quote(term) if " " in term else _escape_term(term))
     return " ".join(parts)
 
@@ -262,13 +216,9 @@ def _edismax_params(
     }
 
 
-# --------------------------------------------------------------------------
-# Búsqueda booleana: analizador sintáctico
-# --------------------------------------------------------------------------
 
 _BOOLEAN_TOKEN = re.compile(r'\s*(?:(\()|(\))|"([^"]*)"|([^\s()"]+)|("))')
 
-# Nodos del árbol: ("term", texto) | ("and", [hijos]) | ("or", [hijos]) | ("not", hijo)
 Node = Tuple[Any, ...]
 
 
@@ -301,11 +251,6 @@ def _tokenize_boolean(query: str) -> List[Tuple[str, str]]:
 
 
 class _BooleanParser:
-    """Precedencia: NOT > AND > OR. ``a NOT b`` equivale a ``a AND NOT b``.
-
-    Dos términos sin operador entre ellos se unen con el operador
-    predeterminado (AND u OR).
-    """
 
     def __init__(self, tokens: List[Tuple[str, str]], default_operator: str):
         self.tokens = tokens
@@ -359,7 +304,7 @@ class _BooleanParser:
                 self.take()
                 children.append(self.parse_unary())
             elif token == ("OP", "NOT"):
-                self.take()  # Binario: a NOT b == a AND NOT b
+                self.take()
                 children.append(("not", self.parse_unary()))
             elif self.default_operator == "AND" and self.starts_operand(token):
                 children.append(self.parse_unary())
@@ -409,7 +354,6 @@ def _render_term(text: str, weights: Mapping[str, float], expand_synonyms: bool)
 
 
 def _render_boolean(node: Node, weights: Mapping[str, float], expand_synonyms: bool) -> str:
-    """Escribe el árbol en sintaxis de Lucene con todos los operadores explícitos."""
     kind = node[0]
     if kind == "term":
         return _render_term(node[1], weights, expand_synonyms)
@@ -419,7 +363,6 @@ def _render_boolean(node: Node, weights: Mapping[str, float], expand_synonyms: b
         return "(" + " OR ".join(
             _render_boolean(child, weights, expand_synonyms) for child in node[1]
         ) + ")"
-    # and: los hijos negados se convierten en cláusulas MUST_NOT.
     positives = [child for child in node[1] if child[0] != "not"]
     negatives = [child[1] for child in node[1] if child[0] == "not"]
     parts = [f"+{_render_boolean(child, weights, expand_synonyms)}" for child in positives]
@@ -455,9 +398,6 @@ def _has_explicit_operators(query: str) -> bool:
     return bool(_OPERATOR_WORD_ANY_CASE.search(query)) or "(" in query
 
 
-# --------------------------------------------------------------------------
-# Ejecución y formato de la respuesta
-# --------------------------------------------------------------------------
 
 
 def _highlight_params() -> Dict[str, Any]:
@@ -507,7 +447,6 @@ def _truncate(text: str, size: int = SNIPPET_SIZE) -> str:
 
 
 def _fallback_snippet(document: Mapping[str, Any]) -> str:
-    """Resumen sin resaltado, escapado para que siempre sea HTML seguro."""
     return html.escape(_truncate(_first(document.get("description")) or ""))
 
 
@@ -533,9 +472,9 @@ def _parse_facets(solr_response: Mapping[str, Any]) -> Dict[str, Dict[str, int]]
     facets: Dict[str, Dict[str, int]] = {}
     for field, raw in facet_fields.items():
         counts: Dict[str, int] = {}
-        if isinstance(raw, list):  # json.nl=flat: [valor, conteo, valor, conteo...]
+        if isinstance(raw, list):
             pairs = zip(raw[0::2], raw[1::2])
-        elif isinstance(raw, Mapping):  # json.nl=map
+        elif isinstance(raw, Mapping):
             pairs = raw.items()
         else:
             pairs = []
@@ -631,9 +570,6 @@ def _run_search(
     return response
 
 
-# --------------------------------------------------------------------------
-# A. Búsqueda general
-# --------------------------------------------------------------------------
 
 
 def search_documents(
@@ -642,11 +578,6 @@ def search_documents(
     page_size: int = 10,
     sort_by: str = "relevance",
 ) -> Dict[str, Any]:
-    """Búsqueda general en título, descripción y contenido.
-
-    Usa edismax con los pesos iniciales acordados. Devuelve el total de
-    resultados, los documentos de la página solicitada y su ``score``.
-    """
     page, page_size = _validate_paging(page, page_size)
     sort_by = _validate_sort(sort_by)
     query = _clean_query(query)
@@ -661,18 +592,9 @@ def search_documents(
     )
 
 
-# --------------------------------------------------------------------------
-# B. Búsqueda booleana
-# --------------------------------------------------------------------------
 
 
 def validate_boolean_query(query: str) -> bool:
-    """``True`` si la consulta booleana tiene una sintaxis válida.
-
-    Admite términos, frases entre comillas, paréntesis y los operadores
-    AND, OR y NOT (también en minúsculas). No admite consultas por campo,
-    comodines ni operadores incompletos o paréntesis sin balancear.
-    """
     try:
         _parse_boolean(query)
     except InvalidQueryError:
@@ -681,15 +603,6 @@ def validate_boolean_query(query: str) -> bool:
 
 
 def build_boolean_query(terms: Iterable[str], operator: str) -> str:
-    """Construye la expresión booleana uniendo ``terms`` con ``operator``.
-
-    * ``AND`` / ``OR``: ``python AND java``.
-    * ``NOT``: el primer término es obligatorio y los demás se excluyen
-      (``python NOT videojuegos``). Con un solo término se excluye ese término
-      (``NOT python``).
-
-    Los términos de varias palabras se escriben como frase entre comillas.
-    """
     operator = (operator or "").upper()
     if operator not in BOOLEAN_OPERATORS:
         raise InvalidQueryError("operator debe ser AND, OR o NOT")
@@ -722,13 +635,6 @@ def boolean_search(
     page: int = 1,
     page_size: int = 10,
 ) -> Dict[str, Any]:
-    """Búsqueda con AND, OR o NOT.
-
-    Si ``query`` ya contiene operadores (``python AND programación``) se
-    respetan y ``operator`` solo se usa entre términos sin operador. Si no los
-    contiene, los términos se unen con ``operator`` (``build_boolean_query``).
-    Lanza ``InvalidQueryError`` si la sintaxis no es válida.
-    """
     page, page_size = _validate_paging(page, page_size)
     query = _clean_query(query)
     if not query:
@@ -741,9 +647,6 @@ def boolean_search(
     )
 
 
-# --------------------------------------------------------------------------
-# C. Relevancia ponderada
-# --------------------------------------------------------------------------
 
 
 def build_weighted_query(
@@ -751,11 +654,6 @@ def build_weighted_query(
     field_weights: Optional[Mapping[str, Any]] = None,
     expand_synonyms: bool = True,
 ) -> Dict[str, Any]:
-    """Parámetros de edismax con pesos por campo en ``qf``.
-
-    Ejemplo: ``{"title": 5, "description": 3, "content": 1}`` produce
-    ``qf="title^5 description^3 content^1"``. Un peso 0 excluye el campo.
-    """
     weights = _validate_weights(field_weights)
     return _edismax_params(_clean_query(query), weights, expand_synonyms)
 
@@ -766,7 +664,6 @@ def weighted_search(
     page: int = 1,
     page_size: int = 10,
 ) -> Dict[str, Any]:
-    """Búsqueda ponderada; los documentos se ordenan por el ``score`` de Solr."""
     page, page_size = _validate_paging(page, page_size)
     query = _clean_query(query)
     params = build_weighted_query(query, field_weights)
@@ -775,20 +672,12 @@ def weighted_search(
     return _run_search(query, params, page=page, page_size=page_size)
 
 
-# --------------------------------------------------------------------------
-# D. Búsqueda facetada
-# --------------------------------------------------------------------------
 
 
 def get_facets(
     query: str = MATCH_ALL,
     facet_fields: Optional[Sequence[str]] = None,
 ) -> Dict[str, Dict[str, int]]:
-    """Facetas disponibles y sus conteos: ``{"category": {"tecnologia": 4}}``.
-
-    Los valores se ordenan de mayor a menor conteo. ``query`` vacía o ``*:*``
-    devuelve las facetas de todo el índice.
-    """
     fields = list(facet_fields) if facet_fields else list(FACET_FIELDS)
     unknown = set(fields) - set(FACET_FIELDS)
     if unknown:
@@ -808,12 +697,6 @@ def filter_search(
     page: int = 1,
     page_size: int = 10,
 ) -> Dict[str, Any]:
-    """Búsqueda con filtros (``{"category": ["tecnologia"], "domain": [...]}``).
-
-    Valores del mismo campo se combinan con OR y campos distintos con AND.
-    La respuesta incluye las facetas; cada faceta ignora su propio filtro para
-    que sus conteos muestren las demás opciones disponibles.
-    """
     page, page_size = _validate_paging(page, page_size)
     normalized = _normalize_filters(filters)
     query = _clean_query(query)
@@ -829,19 +712,9 @@ def filter_search(
     )
 
 
-# --------------------------------------------------------------------------
-# E. Snippets
-# --------------------------------------------------------------------------
 
 
 def generate_snippets(query: str, document_ids: Iterable[str]) -> Dict[str, str]:
-    """Fragmentos resaltados de ``content`` para los documentos indicados.
-
-    Devuelve ``{id: snippet}``. El fragmento lo genera el HighlightComponent
-    de Solr (``hl.fl=content``, ``hl.fragsize=150``), con los términos entre
-    ``<mark>`` y el resto del texto escapado como HTML. Si un documento no
-    tiene coincidencias en ``content`` se devuelve el inicio del texto.
-    """
     ids = []
     for doc_id in document_ids or []:
         text = str(doc_id).strip()
@@ -863,15 +736,10 @@ def generate_snippets(query: str, document_ids: Iterable[str]) -> Dict[str, str]
             "wt": "json",
         }
     )
-    # Un documento que no coincide con la consulta no aparece en la respuesta
-    # de Solr; en ese caso se devuelve una cadena vacía para su id.
     snippets = _extract_snippets(execute_query(params))
     return {doc_id: snippets.get(doc_id, "") for doc_id in ids}
 
 
-# --------------------------------------------------------------------------
-# F. Coordinación de resultados
-# --------------------------------------------------------------------------
 
 
 def _parse_date(value: Any) -> Optional[datetime]:
@@ -891,12 +759,6 @@ def sort_results(
     results: Union[List[Dict[str, Any]], Mapping[str, Any]],
     sort_by: str = "relevance",
 ) -> List[Dict[str, Any]]:
-    """Ordena documentos por ``relevance`` (score desc) o ``date`` (más recientes).
-
-    Solr ya entrega cada página ordenada (``sort``), que es lo correcto para
-    paginar; esta función reordena una lista ya obtenida sin recalcular la
-    relevancia. El orden es estable y los documentos sin fecha van al final.
-    """
     sort_by = _validate_sort(sort_by)
     if isinstance(results, Mapping):
         results = results.get("results") or []
@@ -932,16 +794,6 @@ def get_search_results(
     include_snippets: bool = True,
     expand_synonyms: bool = True,
 ) -> Dict[str, Any]:
-    """Coordina la búsqueda y devuelve la respuesta completa acordada.
-
-    * ``operator`` (AND/OR/NOT) activa la búsqueda booleana. Si es ``None``
-      pero la consulta trae operadores en mayúsculas válidos
-      (``python AND java``), también se trata como booleana.
-    * ``filters``: ``{"category": [...], "domain": [...], "language": [...]}``.
-    * ``expand_synonyms=False`` busca en los campos ``*_nosyn`` de Persona 2.
-    * ``suggestions`` y ``correction`` se devuelven vacíos: los llena
-      Persona 4 con SuggestComponent y SpellCheckComponent.
-    """
     page, page_size = _validate_paging(page, page_size)
     sort_by = _validate_sort(sort_by)
     normalized = _normalize_filters(filters)

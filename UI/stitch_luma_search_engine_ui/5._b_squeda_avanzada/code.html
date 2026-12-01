@@ -3,7 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Búsqueda avanzada — Luma Search</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config">
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -107,7 +107,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
-    <!-- Barra superior compartida -->
+    
     <header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant shadow-[0_2px_10px_rgba(41,35,53,0.03)]">
       <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
         <a href="../home-search/BuscadorPrincipal.html" class="flex items-center gap-2.5 shrink-0">
@@ -136,7 +136,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </header>
 
     <main class="flex-1 max-w-5xl w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
-      <!-- Encabezado de página -->
+      
       <div class="flex flex-col gap-1.5">
         <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
           Búsqueda avanzada y relevancia
@@ -147,7 +147,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-        <!-- Panel 1: Constructor Booleano -->
+        
         <section class="lg:col-span-7 bg-surface-card border border-outline-variant rounded-lg p-6 shadow-[0_2px_8px_rgba(41,35,53,0.03)] flex flex-col gap-5">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-outline-variant">
             <div class="flex items-center gap-2.5">
@@ -157,13 +157,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="label-md" class="font-label text-label-md px-2.5 py-0.5 rounded-full bg-lilac text-primary-dark">Operadores lógicos</span>
           </div>
 
-          <!-- Fila 1: Término principal -->
+          
           <div class="flex flex-col gap-1.5">
             <label for="term-main" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Término principal</label>
             <input id="term-main" type="text" value="inteligencia artificial" class="w-full rounded-md border border-outline bg-surface px-3.5 py-2 font-body text-body-md text-on-surface focus:bg-surface-card focus:border-primary focus:ring-2 focus:ring-lavender">
           </div>
 
-          <!-- Fila 2: Operador AND / OR / NOT -->
+          
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div class="sm:col-span-4 flex flex-col gap-1.5">
               <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Operador</span>
@@ -179,7 +179,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
-          <!-- Fila 3: Exclusión NOT -->
+          
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div class="sm:col-span-4 flex flex-col gap-1.5">
               <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Operador</span>
@@ -195,7 +195,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
-          <!-- Vista previa de la consulta generada -->
+          
           <div class="p-4 rounded-md bg-lilac border border-lavender flex flex-col gap-1.5">
             <span data-design-text-token="label-md" class="font-label text-label-md text-primary-dark">Vista previa de consulta</span>
             <code data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">
@@ -204,7 +204,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </section>
 
-        <!-- Panel 2: Búsqueda por relevancia ponderada -->
+        
         <section class="lg:col-span-5 bg-surface-card border border-outline-variant rounded-lg p-6 shadow-[0_2px_8px_rgba(41,35,53,0.03)] flex flex-col gap-5">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-outline-variant">
             <div class="flex items-center gap-2.5">
@@ -218,7 +218,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             Define la importancia relativa de cada campo al calcular la puntuación final del documento.
           </p>
 
-          <!-- Peso: Título -->
+          
           <div class="flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Título del documento</span>
@@ -230,7 +230,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Prioriza coincidencias exactas en el titular.</span>
           </div>
 
-          <!-- Peso: Descripción -->
+          
           <div class="flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Descripción o resumen</span>
@@ -242,7 +242,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Evalúa el extracto principal del documento.</span>
           </div>
 
-          <!-- Peso: Contenido -->
+          
           <div class="flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Contenido completo</span>
@@ -254,7 +254,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Cobertura general en el cuerpo del texto.</span>
           </div>
 
-          <!-- Acciones -->
+          
           <div class="flex items-center justify-end gap-3 pt-4 border-t border-outline-variant">
             <button type="button" class="px-4 py-2 rounded-md bg-lilac text-primary-dark border border-lavender font-label text-label-lg hover:bg-lavender transition-colors duration-state-change">
               <span data-design-text-token="label-lg">Restablecer</span>

@@ -1,19 +1,3 @@
-"""Pruebas del preprocesamiento de español y de la configuración de Solr.
-
-Se dividen en tres bloques:
-
-1. PRUEBAS UNITARIAS de cada función de app/preprocessing/preprocessing.py.
-   No necesitan Solr ni red.
-2. PRUEBAS DE CONFIGURACIÓN: leen solr/config/managed-schema y
-   stopwords_es.txt y comprueban que estén bien formados y sean coherentes
-   con el código Python (mismo orden de filtros, campos acordados, etc.).
-   Tampoco necesitan Solr.
-3. PRUEBAS DE INTEGRACIÓN con un Solr real. Solo se ejecutan si se define
-   la variable de entorno SOLR_INTEGRATION=1 (ver la sección 3 abajo).
-
-Ejecutar desde backend/:
-    python -m pytest tests/test_preprocessing.py -v
-"""
 
 import os
 import xml.etree.ElementTree as ET
@@ -33,11 +17,7 @@ from app.preprocessing.preprocessing import (
 SCHEMA_FILE = pp.REPO_ROOT / "solr" / "config" / "managed-schema"
 
 
-# ===========================================================================
-# 1. PRUEBAS UNITARIAS
-# ===========================================================================
 
-# --- normalize_text ---------------------------------------------------------
 
 def test_normalize_text_collapses_spaces_tabs_and_newlines():
     texto = "  Hola,\n\n   mundo\t\tdel  \r\n  buscador  "
@@ -45,30 +25,23 @@ def test_normalize_text_collapses_spaces_tabs_and_newlines():
 
 
 def test_normalize_text_preserves_case_accents_and_punctuation():
-    # "Sin destruir el contenido original": nada de esto debe cambiar.
     texto = "¿Qué es la Programación Orientada a Objetos? ¡Ñandú!"
     assert normalize_text(texto) == texto
 
 
 def test_normalize_text_converts_non_breaking_space():
-    # El HTML suele traer &nbsp; (\xa0) entre palabras.
     assert normalize_text("Ciudad\xa0de México") == "Ciudad de México"
 
 
 def test_normalize_text_removes_invisible_characters():
-    # Espacio de ancho cero, BOM y guion suave no deben partir ni ensuciar
-    # las palabras.
     assert normalize_text("﻿infor­mación​") == "información"
 
 
 def test_normalize_text_replaces_control_characters_with_space():
-    # Un carácter de control entre palabras no debe pegarlas.
     assert normalize_text("hola\x00mundo") == "hola mundo"
 
 
 def test_normalize_text_unifies_unicode_composition():
-    # "é" puede llegar como un carácter (U+00E9) o como "e" + tilde
-    # combinante (U+0301). Ambas formas deben quedar iguales.
     descompuesta = "café"
     compuesta = "café"
     assert descompuesta != compuesta
@@ -85,7 +58,6 @@ def test_normalize_text_rejects_non_string():
         normalize_text(123)
 
 
-# --- remove_accents ---------------------------------------------------------
 
 @pytest.mark.parametrize(
     ("entrada", "esperado"),
@@ -93,7 +65,7 @@ def test_normalize_text_rejects_non_string():
         ("canción", "cancion"),
         ("ÁRBOL Él está aquí", "ARBOL El esta aqui"),
         ("pingüino", "pinguino"),
-        ("niño año España", "nino ano Espana"),  # la ñ también se pliega
+        ("niño año España", "nino ano Espana"),
         ("àâä èêë ìîï òôö ùûü", "aaa eee iii ooo uuu"),
         ("sin acentos 123", "sin acentos 123"),
         ("", ""),
@@ -108,14 +80,13 @@ def test_remove_accents_does_not_modify_original():
     copia = original
     resultado = remove_accents(original)
     assert resultado == "informacion"
-    assert original == copia == "información"  # el original se conserva
+    assert original == copia == "información"
 
 
 def test_remove_accents_handles_decomposed_input():
     assert remove_accents("información") == "informacion"
 
 
-# --- tokenize_text ----------------------------------------------------------
 
 def test_tokenize_text_splits_words_and_drops_punctuation():
     assert tokenize_text("¿Qué es Python? ¡Un lenguaje!") == [
@@ -130,16 +101,11 @@ def test_tokenize_text_preserves_case_and_accents():
 @pytest.mark.parametrize(
     ("entrada", "esperado"),
     [
-        # Números con separadores se conservan como un solo token.
         ("pi vale 3.14", ["pi", "vale", "3.14"]),
         ("hay 1,000 personas", ["hay", "1,000", "personas"]),
-        # Letras y dígitos juntos forman un token.
         ("python3 y html5", ["python3", "y", "html5"]),
-        # El guion separa (igual que StandardTokenizer).
         ("e-mail", ["e", "mail"]),
-        # El guion bajo NO separa (UAX#29; comprobado contra Solr).
         ("snake_case", ["snake_case"]),
-        # La coma entre letras separa; entre dígitos no.
         ("rojo,verde", ["rojo", "verde"]),
     ],
 )
@@ -156,7 +122,6 @@ def test_tokenize_text_empty_or_punctuation_only(vacio):
     assert tokenize_text(vacio) == []
 
 
-# --- remove_stopwords -------------------------------------------------------
 
 def test_remove_stopwords_removes_common_spanish_words():
     tokens = ["el", "gato", "de", "la", "casa", "y", "los", "perros"]
@@ -164,20 +129,17 @@ def test_remove_stopwords_removes_common_spanish_words():
 
 
 def test_remove_stopwords_ignores_case_and_accents():
-    # "Él", "MÁS" y "está" son stopwords aunque lleven mayúsculas o acentos.
     tokens = ["Él", "MÁS", "está", "Python"]
     assert remove_stopwords(tokens) == ["Python"]
 
 
 def test_remove_stopwords_returns_tokens_unchanged():
-    # Los tokens que se conservan no se modifican.
     assert remove_stopwords(["Programación", "de", "Árboles"]) == [
         "Programación", "Árboles",
     ]
 
 
 def test_remove_stopwords_keeps_estado_as_content_word():
-    # Ajuste documentado en stopwords_es.txt: "estado" no es stopword.
     assert remove_stopwords(["estado", "de", "méxico"]) == ["estado", "méxico"]
 
 
@@ -195,35 +157,26 @@ def test_remove_stopwords_rejects_other_languages():
         remove_stopwords(["the", "house"], language="english")
 
 
-# --- stem_text --------------------------------------------------------------
-# Los valores esperados siguen exactamente el SpanishLightStemmer de Lucene.
 
 @pytest.mark.parametrize(
     ("palabra", "raiz"),
     [
-        # Menos de 5 letras: no se modifica.
         ("casa", "casa"),
         ("gato", "gato"),
         ("pc", "pc"),
-        # Termina en vocal o/a/e: se quita.
         ("perro", "perr"),
         ("gatas", "gat"),
         ("noche", "noch"),
-        # Plurales -os / -as / -es.
         ("perros", "perr"),
         ("casas", "cas"),
         ("noches", "noch"),
-        # "-eses" -> se quita "es" (meses -> mes).
         ("meses", "mes"),
         ("franceses", "frances"),
-        # "-ces" -> "z" (luces -> luz).
         ("luces", "luz"),
         ("lapices", "lapiz"),
-        # Otras terminaciones: sin cambio.
         ("cancion", "cancion"),
         ("programacion", "programacion"),
         ("ciudad", "ciudad"),
-        # Las vocales acentuadas se pliegan, la ñ no.
         ("canción", "cancion"),
         ("niñas", "niñ"),
     ],
@@ -233,16 +186,11 @@ def test_stem_text_spanish_light_rules(palabra, raiz):
 
 
 def test_stem_text_conflates_gender_and_number():
-    # Lo importante para la búsqueda: las variantes terminan en la misma raíz.
     variantes = ["alumno", "alumna", "alumnos", "alumnas"]
     assert set(stem_text(variantes)) == {"alumn"}
 
 
 def test_stem_text_known_limitation_short_words():
-    # LIMITACIÓN CONOCIDA del SpanishLightStemmer (también en Solr): las
-    # palabras de menos de 5 letras no se reducen. Por eso "niño" (4 letras)
-    # y "niños" (5) NO comparten raíz. Se deja documentado aquí para que
-    # nadie lo confunda con un error del código Python.
     assert stem_text(["niño", "niños"]) == ["niño", "niñ"]
 
 
@@ -254,16 +202,13 @@ def test_stem_text_lowercases_and_skips_empty_tokens():
     assert stem_text(["PERROS", "", "Casas"]) == ["perr", "cas"]
 
 
-# --- preprocess_text --------------------------------------------------------
 
 def test_preprocess_text_full_pipeline():
     texto = "Los niños estudian programación en las escuelas"
-    # tokeniza -> minúsculas -> sin acentos -> sin stopwords -> stemming
     assert preprocess_text(texto) == ["nin", "estudian", "programacion", "escuel"]
 
 
 def test_preprocess_text_is_accent_and_case_insensitive():
-    # Lo que escribe el usuario con o sin acentos/mayúsculas debe coincidir.
     assert preprocess_text("CANCIÓN Árboles") == preprocess_text("cancion arboles")
 
 
@@ -282,12 +227,8 @@ def test_preprocess_text_does_not_modify_input():
     assert texto == "Programación en Python"
 
 
-# ===========================================================================
-# 2. PRUEBAS DE CONFIGURACIÓN (sin Solr)
-# ===========================================================================
 
 def _stopword_lines():
-    """Palabras del archivo de stopwords, tal como están escritas."""
     with open(pp.STOPWORDS_FILE, encoding="utf-8") as handle:
         return [
             line.strip()
@@ -302,8 +243,6 @@ def test_stopwords_file_exists_and_is_not_empty():
 
 
 def test_stopwords_file_has_no_accents():
-    # En Solr el plegado de acentos va antes del StopFilter: una entrada con
-    # acento nunca coincidiría.
     acentuadas = [w for w in _stopword_lines() if remove_accents(w) != w]
     assert acentuadas == []
 
@@ -331,7 +270,6 @@ def _field_types(schema):
 
 
 def _chain(analyzer):
-    """Lista de clases del analizador: [tokenizador, filtro1, filtro2, ...]."""
     tokenizer = analyzer.find("tokenizer").get("class")
     return [tokenizer] + [f.get("class") for f in analyzer.findall("filter")]
 
@@ -342,7 +280,6 @@ def test_schema_is_valid_xml_with_unique_key_id(schema):
 
 
 def test_schema_defines_all_agreed_fields_with_agreed_types(schema):
-    # Sección 4 del documento de división del proyecto.
     acordados = {
         "id": "string",
         "url": "string",
@@ -358,7 +295,6 @@ def test_schema_defines_all_agreed_fields_with_agreed_types(schema):
     for nombre, tipo in acordados.items():
         assert nombre in campos, f"falta el campo {nombre}"
         assert campos[nombre].get("type") == tipo, f"tipo incorrecto en {nombre}"
-        # Conservar el valor original de todos los campos acordados.
         assert campos[nombre].get("stored") == "true", f"{nombre} debe ser stored"
     assert campos["id"].get("required") == "true"
     assert "_version_" in campos
@@ -378,8 +314,6 @@ def test_schema_copy_fields_point_to_existing_fields(schema):
 
 
 def test_text_es_index_chain_matches_python_pipeline(schema):
-    # El orden debe ser el mismo que preprocess_text():
-    # tokenizar -> minúsculas -> acentos -> stopwords -> stemming.
     text_es = _field_types(schema)["text_es"]
     index = text_es.find("analyzer[@type='index']")
     assert _chain(index) == [
@@ -392,9 +326,6 @@ def test_text_es_index_chain_matches_python_pipeline(schema):
 
 
 def test_text_es_query_chain_equals_index_chain_plus_synonyms(schema):
-    # Coherencia indexación/consulta: la única diferencia permitida es el
-    # filtro de sinónimos, que va después de plegar acentos y antes de
-    # quitar stopwords.
     text_es = _field_types(schema)["text_es"]
     index = _chain(text_es.find("analyzer[@type='index']"))
     query = _chain(text_es.find("analyzer[@type='query']"))
@@ -418,9 +349,6 @@ def test_text_es_filters_reference_existing_files(schema):
 
 @pytest.mark.parametrize("tipo", ["text_es", "text_es_nosyn"])
 def test_text_types_remove_invisible_chars_and_combining_accents(schema, tipo):
-    # Cada analizador debe empezar con el charFilter que equivale a
-    # normalize_text()/remove_accents() para caracteres invisibles y tildes
-    # descompuestas; sin él, Solr y Python producen términos distintos.
     for analyzer in _field_types(schema)[tipo].findall("analyzer"):
         char_filter = analyzer.find("charFilter")
         assert char_filter is not None
@@ -438,12 +366,6 @@ def test_nosyn_type_is_text_es_without_synonyms(schema):
     assert nosyn == index
 
 
-# ===========================================================================
-# 3. PRUEBAS DE INTEGRACIÓN CON SOLR REAL
-# ===========================================================================
-# Requieren Solr con el core "buscador_es" creado con este configset.
-# Activarlas con:   SOLR_INTEGRATION=1 python -m pytest tests -v
-# Solo consultan el analizador (/analysis/field); no escriben en el índice.
 
 integration = pytest.mark.skipif(
     os.getenv("SOLR_INTEGRATION") != "1",
@@ -452,7 +374,6 @@ integration = pytest.mark.skipif(
 
 
 def _solr_analysis(field_type, text, phase="index"):
-    """Devuelve los tokens finales que produce Solr para ``text``."""
     import requests
 
     from app.config import REQUEST_TIMEOUT, SOLR_BASE_URL
@@ -464,8 +385,6 @@ def _solr_analysis(field_type, text, phase="index"):
     )
     response.raise_for_status()
     analysis = response.json()["analysis"]["field_types"][field_type][phase]
-    # La respuesta alterna [nombre_de_clase, [tokens], ...]; el último par es
-    # la salida del último filtro.
     return [token["text"] for token in analysis[-1]]
 
 
@@ -478,10 +397,9 @@ FRASES_DE_PRUEBA = [
     "Python3 y HTML5 son tecnologías útiles para desarrolladores web",
     "  Texto\ncon   saltos\tde línea y  espacios  ",
     "CANCIÓN, canciones, cancion: pingüino, pingüinos",
-    # Casos encontrados con fuzzing que antes daban resultados distintos:
-    "texto_con_guiones_bajos y camelCase y número#1",       # guion bajo
-    "informa\u00adción con guion suave y\u200bespacio cero",  # invisibles
-    "cafe\u0301 y cancio\u0301n con tildes descompuestas",  # NFD
+    "texto_con_guiones_bajos y camelCase y número#1",
+    "informa\u00adción con guion suave y\u200bespacio cero",
+    "cafe\u0301 y cancio\u0301n con tildes descompuestas",
     "Visita https://www.gob.mx/tramites o contacto@inegi.org.mx",
     "El PIB creció 1,234.56 millones; O'Higgins llegó a las 10:30",
     "Los lápices, las luces, los peces y las voces de los jóvenes",
@@ -491,7 +409,6 @@ FRASES_DE_PRUEBA = [
 @integration
 @pytest.mark.parametrize("frase", FRASES_DE_PRUEBA)
 def test_solr_index_analysis_matches_preprocess_text(frase):
-    # LA prueba de coherencia: Python y Solr producen los mismos términos.
     assert _solr_analysis("text_es", frase, "index") == preprocess_text(frase)
 
 

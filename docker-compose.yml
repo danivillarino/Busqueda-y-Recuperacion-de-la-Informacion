@@ -3,13 +3,13 @@ services:
     image: solr:9.8
     container_name: luma-solr
     ports:
-      - "8983:8983"
+      - ""8983:8983""
     volumes:
       - solr-data:/var/solr
       - ./solr/config:/opt/solr/server/solr/configsets/buscador_es/conf:ro
     command: solr-precreate buscador_es /opt/solr/server/solr/configsets/buscador_es
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS 'http://localhost:8983/solr/buscador_es/admin/ping' >/dev/null || exit 1"]
+      test: [""CMD-SHELL"", ""curl -fsS ''http://localhost:8983/solr/buscador_es/admin/ping'' >/dev/null || exit 1""]
       interval: 10s
       timeout: 5s
       retries: 20
@@ -23,10 +23,10 @@ services:
       SOLR_URL: http://solr:8983/solr
       SOLR_COLLECTION: buscador_es
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
-      ENABLE_CRAWLER_API: "true"
+      ENABLE_CRAWLER_API: ""true""
       CRAWLER_ALLOWED_HOSTS: gob.mx,inegi.org.mx,elpais.com
     ports:
-      - "8000:8000"
+      - ""8000:8000""
     depends_on:
       solr:
         condition: service_healthy
@@ -38,7 +38,7 @@ services:
     environment:
       VITE_API_URL: http://localhost:8000/api
     ports:
-      - "5173:5173"
+      - ""5173:5173""
     depends_on:
       - backend
 

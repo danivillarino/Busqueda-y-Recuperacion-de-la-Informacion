@@ -3,7 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sin resultados — Luma Search</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config">
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -107,7 +107,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
-    <!-- Barra superior compartida -->
+    
     <header class="sticky top-0 z-30 bg-surface-card border-b border-outline-variant shadow-[0_2px_10px_rgba(41,35,53,0.03)]">
       <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-gutter-md">
         <a href="../home-search/BuscadorPrincipal.html" class="flex items-center gap-2.5 shrink-0">
@@ -140,7 +140,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </header>
 
-    <!-- Estado vacío centrado -->
+    
     <main class="flex-1 flex items-center justify-center px-gutter-md md:px-gutter-lg py-section">
       <div class="max-w-lg w-full bg-surface-card border border-outline-variant rounded-xl p-8 text-center shadow-[0_4px_20px_rgba(41,35,53,0.04)] flex flex-col items-center gap-gutter-md">
         <div class="w-16 h-16 rounded-full bg-lilac border border-lavender flex items-center justify-center text-primary">

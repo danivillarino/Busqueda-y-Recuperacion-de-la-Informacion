@@ -1,17 +1,3 @@
-"""Pruebas de la expansión semántica mediante sinónimos.
-
-Bloques:
-
-1. PRUEBAS UNITARIAS de app/semantic/synonyms.py usando archivos temporales
-   (``tmp_path`` de pytest), para controlar exactamente su contenido.
-2. PRUEBAS DEL ARCHIVO REAL solr/config/synonyms_es.txt.
-3. PRUEBAS DE INTEGRACIÓN con Solr real (solo con SOLR_INTEGRATION=1):
-   indexan documentos de prueba, comprueban que la búsqueda recupera
-   documentos mediante sinónimos y los BORRAN al terminar.
-
-Ejecutar desde backend/:
-    python -m pytest tests/test_synonyms.py -v
-"""
 
 import os
 
@@ -39,7 +25,6 @@ pc => computadora personal
 
 @pytest.fixture
 def archivo(tmp_path):
-    """Crea un archivo de sinónimos temporal con el contenido indicado."""
 
     def _crear(contenido, nombre="synonyms.txt"):
         ruta = tmp_path / nombre
@@ -51,17 +36,12 @@ def archivo(tmp_path):
 
 @pytest.fixture(autouse=True)
 def limpiar_cache():
-    # Cada prueba empieza sin caché para que no se contaminen entre sí.
     syn._cache.clear()
     yield
     syn._cache.clear()
 
 
-# ===========================================================================
-# 1. PRUEBAS UNITARIAS
-# ===========================================================================
 
-# --- load_synonyms ----------------------------------------------------------
 
 def test_load_synonyms_equivalent_group_maps_each_term_to_the_others(archivo):
     datos = load_synonyms(archivo("automovil, coche, auto, carro\n"))
@@ -85,7 +65,6 @@ def test_load_synonyms_supports_multiword_terms(archivo):
 
 
 def test_load_synonyms_one_way_rule(archivo):
-    # "a => b": "a" se expande a "b", pero "b" NO a "a".
     datos = load_synonyms(archivo("pc => computadora personal\n"))
     assert datos == {"pc": ["computadora personal"]}
     assert "computadora personal" not in datos
@@ -97,7 +76,6 @@ def test_load_synonyms_one_way_rule_with_several_sources(archivo):
 
 
 def test_load_synonyms_merges_term_present_in_several_lines(archivo):
-    # Igual que Solr: los sinónimos de líneas distintas se combinan.
     datos = load_synonyms(archivo(EJEMPLO))
     assert datos["pc"] == ["computadora", "ordenador", "computadora personal"]
 
@@ -138,8 +116,6 @@ def test_load_synonyms_reloads_when_file_changes(archivo):
     ruta = archivo("a, b\n")
     assert load_synonyms(ruta) == {"a": ["b"], "b": ["a"]}
     ruta.write_text("a, c\n", encoding="utf-8")
-    # Forzar un mtime distinto aunque el sistema de archivos tenga baja
-    # resolución temporal.
     stat = ruta.stat()
     os.utime(ruta, (stat.st_atime, stat.st_mtime + 10))
     assert load_synonyms(ruta) == {"a": ["c"], "c": ["a"]}
@@ -154,7 +130,6 @@ def test_load_synonyms_empty_file(archivo):
     assert load_synonyms(archivo("")) == {}
 
 
-# --- get_synonyms -----------------------------------------------------------
 
 @pytest.mark.parametrize("termino", ["coche", "Coche", "COCHE", "  coche  "])
 def test_get_synonyms_is_case_insensitive(archivo, termino):
@@ -180,7 +155,6 @@ def test_get_synonyms_does_not_include_the_term_itself(archivo):
     assert "coche" not in get_synonyms("coche", archivo(EJEMPLO))
 
 
-# --- validate_synonyms / find_synonym_errors --------------------------------
 
 def test_validate_synonyms_accepts_valid_file(archivo):
     ruta = archivo(EJEMPLO)
@@ -189,7 +163,6 @@ def test_validate_synonyms_accepts_valid_file(archivo):
 
 
 def test_validate_synonyms_accepts_one_way_rule_keeping_original(archivo):
-    # Repetir el término a la DERECHA de "=>" es válido: conserva el original.
     assert validate_synonyms(archivo("pc => pc, computadora\n")) is True
 
 
@@ -221,7 +194,6 @@ def test_find_synonym_errors_reports_line_number(archivo):
     errores = find_synonym_errors(archivo("# ok\na, b\nautomóvil, coche\n"))
     assert len(errores) == 1
     assert errores[0].startswith("Línea 3")
-    # El mensaje sugiere cómo corregirlo.
     assert "'automovil'" in errores[0]
 
 
@@ -240,7 +212,6 @@ def test_validate_synonyms_empty_file_is_valid(archivo):
     assert validate_synonyms(archivo("# solo comentarios\n")) is True
 
 
-# --- expand_query -----------------------------------------------------------
 
 def test_expand_query_keeps_original_terms_first(archivo):
     resultado = expand_query("Coche rojo", archivo(EJEMPLO))
@@ -248,7 +219,6 @@ def test_expand_query_keeps_original_terms_first(archivo):
 
 
 def test_expand_query_keeps_original_spelling_with_accents(archivo):
-    # El término original se conserva tal como se escribió.
     resultado = expand_query("automóvil", archivo(EJEMPLO))
     assert resultado == ["automóvil", "coche", "auto", "carro"]
 
@@ -256,7 +226,6 @@ def test_expand_query_keeps_original_spelling_with_accents(archivo):
 def test_expand_query_prefers_longest_multiword_match(archivo):
     ruta = archivo("telefono, fono\ntelefono movil, celular\n")
     resultado = expand_query("teléfono móvil barato", ruta)
-    # Se reconoce la frase completa, no solo "telefono".
     assert resultado == ["teléfono", "móvil", "barato", "telefono movil", "celular"]
     assert "fono" not in resultado
 
@@ -267,13 +236,11 @@ def test_expand_query_multiword_synonym_of_single_word(archivo):
 
 
 def test_expand_query_is_single_level_not_transitive(archivo):
-    # a -> b y b -> c NO implica a -> c: se expande una sola vez.
     ruta = archivo("a => b\nb => c\n")
     assert expand_query("a", ruta) == ["a", "b"]
 
 
 def test_expand_query_no_duplicates_when_query_has_synonyms(archivo):
-    # "coche" y "auto" son sinónimos entre sí: no deben repetirse.
     resultado = expand_query("coche auto", archivo(EJEMPLO))
     assert resultado == ["coche", "auto", "automovil", "carro"]
     assert len(resultado) == len(set(resultado))
@@ -288,12 +255,8 @@ def test_expand_query_empty(archivo, vacio):
     assert expand_query(vacio, archivo(EJEMPLO)) == []
 
 
-# ===========================================================================
-# 2. ARCHIVO REAL solr/config/synonyms_es.txt
-# ===========================================================================
 
 def test_real_synonyms_file_is_valid():
-    # Si falla, el mensaje muestra la línea exacta con el problema.
     assert find_synonym_errors(syn.SYNONYMS_FILE) == []
 
 
@@ -306,7 +269,6 @@ def test_real_synonyms_file_contains_document_examples():
 
 
 def test_real_synonyms_are_not_stopwords():
-    # Un sinónimo que fuera stopword desaparecería en Solr tras expandirse.
     from app.preprocessing.preprocessing import get_stopwords
 
     stopwords = get_stopwords()
@@ -319,13 +281,6 @@ def test_default_functions_use_real_file():
     assert expand_query("coche") == ["coche", "automovil", "auto", "carro"]
 
 
-# ===========================================================================
-# 3. INTEGRACIÓN CON SOLR REAL
-# ===========================================================================
-# Activar con:  SOLR_INTEGRATION=1 python -m pytest tests -v
-# Requiere Solr con el core "buscador_es" creado con solr/config.
-# ATENCIÓN: escribe en el índice documentos con id "test-persona2-*" y los
-# borra al terminar (también si la prueba falla).
 
 integration = pytest.mark.skipif(
     os.getenv("SOLR_INTEGRATION") != "1",
@@ -371,8 +326,6 @@ DOCUMENTOS_PRUEBA = [
 
 @pytest.fixture(scope="module")
 def solr_con_documentos():
-    """Indexa los documentos de prueba con el cliente compartido y los borra
-    al final, ocurra lo que ocurra."""
     import requests
 
     from app.config import REQUEST_TIMEOUT, SOLR_BASE_URL
@@ -386,14 +339,13 @@ def solr_con_documentos():
             timeout=REQUEST_TIMEOUT,
         ).raise_for_status()
 
-    borrar()  # por si quedó basura de una ejecución anterior
+    borrar()
     assert add_documents(DOCUMENTOS_PRUEBA) is True
     yield
     borrar()
 
 
 def _ids(consulta, campo="content"):
-    """IDs de prueba que devuelve Solr para ``campo:(consulta)``."""
     from app.solr_client import execute_query
 
     respuesta = execute_query(
@@ -411,13 +363,10 @@ def _ids(consulta, campo="content"):
 @pytest.mark.parametrize(
     ("consulta", "esperado"),
     [
-        # Sinónimos simples: ninguna de estas palabras está en el documento 1.
         ("coche", {"test-persona2-1"}),
         ("carro", {"test-persona2-1"}),
-        # Sinónimo de una palabra -> frase de varias palabras.
         ("celular", {"test-persona2-2"}),
         ("ia", {"test-persona2-3"}),
-        # Frase -> palabra: el original también debe seguir funcionando.
         ('"telefono movil"', {"test-persona2-2"}),
     ],
 )
@@ -427,18 +376,12 @@ def test_solr_retrieves_documents_through_synonyms(solr_con_documentos, consulta
 
 @integration
 def test_solr_synonyms_match_unstemmed_forms_known_limitation(solr_con_documentos):
-    # LIMITACIÓN CONOCIDA: los sinónimos se aplican ANTES del stemming, así
-    # que se comparan con la palabra tal como se escribió (sin acentos).
-    # "coches" (plural) no coincide con la entrada "coche" y no se expande.
-    # Si un plural importa, se agrega al archivo: "coche, coches, ...".
     assert _ids("coches") == set()
 
 
 @integration
 def test_solr_nosyn_field_does_not_expand(solr_con_documentos):
-    # El mismo "coche" en el campo sin sinónimos no debe encontrar nada.
     assert _ids("coche", campo="content_nosyn") == set()
-    # Pero el término literal sí.
     assert _ids("automovil", campo="content_nosyn") == {"test-persona2-1"}
 
 
@@ -446,11 +389,11 @@ def test_solr_nosyn_field_does_not_expand(solr_con_documentos):
 @pytest.mark.parametrize(
     ("consulta", "esperado"),
     [
-        ("automovil", {"test-persona2-1"}),          # sin acento
-        ("AUTOMÓVIL", {"test-persona2-1"}),          # mayúsculas
-        ("canción", {"test-persona2-3"}),            # singular vs "canciones"
-        ("telefonos", {"test-persona2-2"}),          # plural sin acento
-        ("la", set()),                               # solo stopword
+        ("automovil", {"test-persona2-1"}),
+        ("AUTOMÓVIL", {"test-persona2-1"}),
+        ("canción", {"test-persona2-3"}),
+        ("telefonos", {"test-persona2-2"}),
+        ("la", set()),
     ],
 )
 def test_solr_spanish_analysis_end_to_end(solr_con_documentos, consulta, esperado):
@@ -463,6 +406,5 @@ def test_solr_keeps_original_stored_values(solr_con_documentos):
 
     respuesta = execute_query({"q": "id:test-persona2-1", "fl": "title,content"})
     doc = respuesta["response"]["docs"][0]
-    # El análisis no altera lo almacenado: acentos y mayúsculas intactos.
     assert doc["title"] == "Venta de automóviles usados"
     assert doc["content"] == "Encuentra el automóvil ideal para tu familia."

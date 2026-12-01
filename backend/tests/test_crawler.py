@@ -1,4 +1,3 @@
-# Pruebas unitarias de crawling, extracción e indexación.
 from types import SimpleNamespace
 
 import pytest

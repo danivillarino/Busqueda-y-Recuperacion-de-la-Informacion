@@ -3,7 +3,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Luma Search — Encuentra lo que buscas</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  <script id="tailwind-config">
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -107,7 +107,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
-    <!-- Barra superior -->
+    
     <header class="sticky top-0 z-30 bg-surface/95 border-b border-outline-variant">
       <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
         <a href="../home-search/BuscadorPrincipal.html" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
@@ -135,10 +135,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </header>
 
-    <!-- Área central -->
+    
     <main class="flex-1 flex flex-col items-center justify-center px-gutter-md md:px-gutter-lg py-section">
       <div class="w-full max-w-3xl mx-auto flex flex-col items-center text-center gap-gutter-lg">
-        <!-- Título y subtítulo -->
+        
         <div class="flex flex-col items-center gap-gutter-sm">
           <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
             Encuentra lo que buscas
@@ -148,9 +148,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </p>
         </div>
 
-        <!-- Barra de búsqueda protagonista con autocompletado visual -->
+        
         <div class="w-full relative text-left">
-          <!-- COMPONENT: searchbar-with-suggestions -->
+          
           <form data-component-id="searchbar-with-suggestions" data-component-type="searchbar" data-component-variant="with-suggestions" role="search" action="../search-results/ResultadosBusqueda.html" class="w-full bg-surface-card border border-outline focus-within:border-primary rounded-lg shadow-[0_12px_36px_rgba(112,65,198,0.09)] overflow-hidden transition-colors duration-state-change">
             <div class="flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-3.5 border-b border-outline-variant">
               <span class="material-symbols-outlined text-[22px] text-primary shrink-0" aria-hidden="true">search</span>
@@ -160,7 +160,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </button>
             </div>
 
-            <!-- Sugerencias en tiempo real -->
+            
             <ul id="home-suggestions" role="listbox" aria-label="Sugerencias de búsqueda" class="py-1.5 divide-y divide-outline-variant/50 bg-surface-card">
               <li role="option" class="flex items-center justify-between gap-3 px-5 py-2.5 hover:bg-lilac cursor-pointer transition-colors duration-state-change">
                 <div class="flex items-center gap-3">
@@ -193,18 +193,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </form>
         </div>
 
-        <!-- Búsquedas populares -->
+        
         <section aria-label="Búsquedas populares" class="w-full flex flex-col items-center gap-gutter-sm pt-gutter-xs">
           <p data-design-text-token="label-md" class="font-label text-label-md text-text-muted">
             Búsquedas populares y ejemplos de consulta
           </p>
           <div class="flex flex-wrap items-center justify-center gap-2.5">
-            <!-- COMPONENT: chip-with-icon -->
+            
             <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-lilac border border-lavender text-primary-dark font-label text-label-md hover:bg-lavender transition-colors duration-state-change">
               <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">trending_up</span>
               <span data-design-text-token="label-md">inteligencia artificial</span>
             </button>
-            <!-- COMPONENT: chip-action -->
+            
             <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-card border border-outline-variant text-on-surface-variant font-label text-label-md hover:bg-lilac hover:border-lavender hover:text-primary-dark transition-colors duration-state-change">
               <span data-design-text-token="label-md">aprendizaje automático</span>
             </button>
@@ -222,7 +222,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </main>
 
-    <!-- Pie discreto -->
+    
     <footer class="border-t border-outline-variant bg-surface-card/60">
       <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
         <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">
