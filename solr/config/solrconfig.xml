@@ -1,1 +1,171 @@
-<!-- Configurar aquí Solr y sus componentes de búsqueda, resaltado, sugerencias y corrección. -->
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Configuración del core "buscador_es" (Persona 3: componentes de búsqueda).
+
+  Probada para Solr 9.8 (la misma versión de la imagen solr:9.8 que usa
+  Persona 2). Va junto a managed-schema, stopwords_es.txt y synonyms_es.txt
+  en solr/config.
+
+  Qué configura:
+    /select    Búsqueda (lo usa backend/app/search/search_engine.py).
+               - df=content: campo por defecto si una consulta no indica campo.
+               - Resaltado (HighlightComponent, método unified) sobre content
+                 con fragmentos de 150 caracteres para los snippets.
+               - SpellCheckComponent como last-component, para que
+                 suggestions.get_spelling_suggestions() (Persona 4) funcione
+                 enviando spellcheck=true a /select.
+               Los parámetros de edismax (qf, mm, uf) y de facetas NO se fijan
+               aquí: los envía search_engine.py en cada consulta, así no
+               cambian las consultas simples que usan Persona 1 y Persona 2.
+    /suggest   Autocompletado (SuggestComponent) sobre los títulos, para
+               suggestions.get_search_suggestions() (Persona 4).
+
+  No usa text_general ni _text_ (no existen en este esquema) ni el modo
+  schemaless: los campos los define únicamente managed-schema (Persona 2).
+-->
+<config>
+
+  <luceneMatchVersion>9.8</luceneMatchVersion>
+
+  <dataDir>${solr.data.dir:}</dataDir>
+
+  <directoryFactory name="DirectoryFactory"
+                    class="${solr.directoryFactory:solr.NRTCachingDirectoryFactory}"/>
+
+  <codecFactory class="solr.SchemaCodecFactory"/>
+
+  <!-- Se lee el archivo "managed-schema" de Persona 2. mutable=false evita que
+       la API de esquema lo reescriba (perdería los comentarios); los cambios
+       se hacen editando el archivo y recargando el core. -->
+  <schemaFactory class="ManagedIndexSchemaFactory">
+    <bool name="mutable">false</bool>
+    <str name="managedSchemaResourceName">managed-schema</str>
+  </schemaFactory>
+
+  <indexConfig>
+    <lockType>${solr.lock.type:native}</lockType>
+  </indexConfig>
+
+  <!-- ===================== Actualizaciones ===================== -->
+  <updateHandler class="solr.DirectUpdateHandler2">
+    <updateLog>
+      <str name="dir">${solr.ulog.dir:}</str>
+    </updateLog>
+    <!-- Commit "duro" periódico para no perder datos. -->
+    <autoCommit>
+      <maxTime>${solr.autoCommit.maxTime:15000}</maxTime>
+      <openSearcher>false</openSearcher>
+    </autoCommit>
+    <!-- Los documentos nuevos son visibles en la búsqueda en ~3 s aunque el
+         cliente no haga commit explícito. -->
+    <autoSoftCommit>
+      <maxTime>${solr.autoSoftCommit.maxTime:3000}</maxTime>
+    </autoSoftCommit>
+  </updateHandler>
+
+  <!-- ===================== Consultas ===================== -->
+  <query>
+    <maxBooleanClauses>${solr.max.booleanClauses:1024}</maxBooleanClauses>
+    <filterCache size="512" initialSize="512" autowarmCount="0"/>
+    <queryResultCache size="512" initialSize="512" autowarmCount="0"/>
+    <documentCache size="512" initialSize="512" autowarmCount="0"/>
+    <enableLazyFieldLoading>true</enableLazyFieldLoading>
+    <queryResultWindowSize>20</queryResultWindowSize>
+    <queryResultMaxDocsCached>200</queryResultMaxDocsCached>
+    <useColdSearcher>false</useColdSearcher>
+  </query>
+
+  <requestDispatcher>
+    <httpCaching never304="true"/>
+  </requestDispatcher>
+
+  <!-- ===================== /select: búsqueda ===================== -->
+  <requestHandler name="/select" class="solr.SearchHandler">
+    <lst name="defaults">
+      <str name="echoParams">explicit</str>
+      <str name="wt">json</str>
+      <int name="rows">10</int>
+      <str name="df">content</str>
+
+      <!-- Snippets (HighlightComponent). search_engine.py envía los mismos
+           valores explícitamente; aquí quedan como valores por defecto. -->
+      <str name="hl">true</str>
+      <str name="hl.method">unified</str>
+      <str name="hl.fl">content</str>
+      <int name="hl.fragsize">150</int>
+      <str name="hl.bs.type">WORD</str>
+      <int name="hl.snippets">1</int>
+      <str name="hl.tag.pre">&lt;mark&gt;</str>
+      <str name="hl.tag.post">&lt;/mark&gt;</str>
+      <!-- Escapa el texto como HTML: el snippet es seguro para mostrarse con
+           v-html (solo contiene las etiquetas <mark>). -->
+      <str name="hl.encoder">html</str>
+      <!-- Si el término solo aparece en el título, devuelve el inicio del
+           contenido en lugar de un snippet vacío. -->
+      <str name="hl.defaultSummary">true</str>
+      <str name="hl.requireFieldMatch">false</str>
+
+      <!-- Corrección ortográfica: solo se activa con spellcheck=true. -->
+      <str name="spellcheck.dictionary">default</str>
+      <int name="spellcheck.count">5</int>
+      <str name="spellcheck.collate">true</str>
+      <int name="spellcheck.maxCollationTries">5</int>
+      <int name="spellcheck.maxCollations">5</int>
+      <str name="spellcheck.collateExtendedResults">false</str>
+    </lst>
+    <arr name="last-components">
+      <str>spellcheck</str>
+    </arr>
+  </requestHandler>
+
+  <!-- ===================== Corrección ortográfica ===================== -->
+  <!-- Usa el campo "spell" de Persona 2 (sin stemming ni stopwords y con
+       acentos), así las correcciones son palabras reales: "programación". -->
+  <searchComponent name="spellcheck" class="solr.SpellCheckComponent">
+    <str name="queryAnalyzerFieldType">text_spell</str>
+    <lst name="spellchecker">
+      <str name="name">default</str>
+      <str name="field">spell</str>
+      <str name="classname">solr.DirectSolrSpellChecker</str>
+      <str name="distanceMeasure">internal</str>
+      <float name="accuracy">0.5</float>
+      <int name="maxEdits">2</int>
+      <int name="minPrefix">1</int>
+      <int name="maxInspections">5</int>
+      <int name="minQueryLength">3</int>
+      <!-- Una palabra que aparece en más del 1 % de los documentos se
+           considera bien escrita. -->
+      <float name="maxQueryFrequency">0.01</float>
+    </lst>
+  </searchComponent>
+
+  <!-- ===================== Autocompletado ===================== -->
+  <!-- AnalyzingInfix sugiere títulos completos que contienen una palabra que
+       empieza con lo escrito: "progra" -> "Introducción a la programación".
+       El diccionario se reconstruye en cada commit (corpus pequeño). -->
+  <searchComponent name="suggest" class="solr.SuggestComponent">
+    <lst name="suggester">
+      <str name="name">titulos</str>
+      <str name="lookupImpl">AnalyzingInfixLookupFactory</str>
+      <str name="dictionaryImpl">DocumentDictionaryFactory</str>
+      <str name="field">title</str>
+      <str name="suggestAnalyzerFieldType">text_spell</str>
+      <str name="indexPath">suggest_titulos</str>
+      <bool name="highlight">false</bool>
+      <str name="buildOnStartup">false</str>
+      <str name="buildOnCommit">true</str>
+    </lst>
+  </searchComponent>
+
+  <requestHandler name="/suggest" class="solr.SearchHandler" startup="lazy">
+    <lst name="defaults">
+      <str name="suggest">true</str>
+      <str name="suggest.dictionary">titulos</str>
+      <int name="suggest.count">10</int>
+    </lst>
+    <arr name="components">
+      <str>suggest</str>
+    </arr>
+  </requestHandler>
+
+</config>
