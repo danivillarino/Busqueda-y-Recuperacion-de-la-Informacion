@@ -6,6 +6,27 @@ import requests
 from app.config import REQUEST_TIMEOUT, SOLR_BASE_URL
 
 
+def repair_mojibake(value: Any) -> Any:
+    if isinstance(value, str):
+        repaired = value
+        for _ in range(3):
+            if not any(marker in repaired for marker in ("Ã", "Â", "â")):
+                break
+            try:
+                candidate = repaired.encode("latin-1").decode("utf-8")
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                break
+            if candidate == repaired:
+                break
+            repaired = candidate
+        return repaired
+    if isinstance(value, list):
+        return [repair_mojibake(item) for item in value]
+    if isinstance(value, dict):
+        return {key: repair_mojibake(item) for key, item in value.items()}
+    return value
+
+
 class SolrClient:
     def __init__(self, base_url: str = SOLR_BASE_URL, timeout: float = REQUEST_TIMEOUT):
         self.base_url = base_url.rstrip("/")
@@ -18,7 +39,7 @@ class SolrClient:
             timeout=self.timeout,
         )
         response.raise_for_status()
-        return response.json()
+        return repair_mojibake(response.json())
 
     def execute_handler(self, handler: str, params: Mapping[str, Any]) -> Dict[str, Any]:
         if not handler or "/" in handler:
@@ -29,7 +50,7 @@ class SolrClient:
             timeout=self.timeout,
         )
         response.raise_for_status()
-        return response.json()
+        return repair_mojibake(response.json())
 
     def add_documents(self, documents: Iterable[Dict[str, Any]]) -> bool:
         payload = list(documents)

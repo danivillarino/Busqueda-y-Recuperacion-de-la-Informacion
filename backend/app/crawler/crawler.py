@@ -22,6 +22,30 @@ MAX_REDIRECTS = 10
 _robots_cache: Dict[str, Tuple[RobotFileParser, Optional[str], float]] = {}
 
 
+def decode_html_bytes(content: bytes, declared_charset: Optional[str] = None) -> str:
+    if not content:
+        return ""
+
+    meta_match = re.search(
+        rb"<meta[^>]+charset\s*=\s*[\"']?\s*([a-zA-Z0-9._-]+)",
+        content[:8192],
+        re.IGNORECASE,
+    )
+    charsets = []
+    if meta_match:
+        charsets.append(meta_match.group(1).decode("ascii", errors="ignore"))
+    if declared_charset:
+        charsets.append(declared_charset)
+    charsets.extend(["utf-8", "cp1252", "latin-1"])
+
+    for charset in dict.fromkeys(charsets):
+        try:
+            return content.decode(charset)
+        except (LookupError, UnicodeDecodeError):
+            continue
+    return content.decode("utf-8", errors="replace")
+
+
 def _robots_policy(url: str) -> Tuple[RobotFileParser, Optional[str]]:
     parts = urlsplit(url)
     origin = urlunsplit((parts.scheme, parts.netloc, "", "", ""))
@@ -169,7 +193,10 @@ def crawl_url(url: str) -> Dict:
             or "application/xhtml+xml" in content_type
         )
         page_html = (
-            response.text
+            decode_html_bytes(
+                getattr(response, "content", response.text.encode("utf-8")),
+                getattr(response, "encoding", None),
+            )
             if response.status_code == 200 and is_html
             else ""
         )

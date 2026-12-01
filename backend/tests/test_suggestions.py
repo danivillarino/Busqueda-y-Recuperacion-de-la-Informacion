@@ -68,3 +68,24 @@ def test_check_query_spelling_returns_collations(monkeypatch):
         "suggested_query": "programación en Python",
         "has_correction": True,
     }
+
+
+def test_check_query_spelling_ignores_solr_collation_marker(monkeypatch):
+    monkeypatch.setattr(
+        suggestions,
+        "execute_query",
+        lambda params: {
+            "spellcheck": {
+                "collations": ["collation", "programación"],
+            }
+        },
+    )
+
+    result = suggestions.check_query_spelling("progrmacion")
+
+    assert result == {
+        "original_query": "progrmacion",
+        "corrections": ["programación"],
+        "suggested_query": "programación",
+        "has_correction": True,
+    }

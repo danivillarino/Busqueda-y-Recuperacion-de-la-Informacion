@@ -67,7 +67,12 @@ def get_spelling_suggestions(query: str) -> List[str]:
                 candidate = collation.get("collation")
             elif isinstance(collation, str):
                 candidate = collation
-            if candidate and candidate != query and candidate not in suggestions:
+            if (
+                isinstance(candidate, str)
+                and candidate.lower() != "collation"
+                and candidate != query
+                and candidate not in suggestions
+            ):
                 suggestions.append(candidate)
 
     return suggestions

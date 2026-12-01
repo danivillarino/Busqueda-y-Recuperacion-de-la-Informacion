@@ -52,6 +52,15 @@ def test_clean_html_removes_scripts_styles_and_navigation():
     assert crawler.clean_html_content(html) == "Información importante."
 
 
+def test_decode_html_bytes_prefers_meta_charset_over_wrong_header():
+    content = (
+        '<html><head><meta charset="UTF-8"></head>'
+        "<body>Captación de información en línea</body></html>"
+    ).encode("utf-8")
+
+    assert crawler.decode_html_bytes(content, "ISO-8859-1") == content.decode("utf-8")
+
+
 def test_extract_page_data_preserves_content_and_metadata():
     html = """
     <html lang="es-MX">
