@@ -1,1 +1,150 @@
-<!-- Definir aquí los campos del índice y los analizadores de español para Solr. -->
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Esquema del core "buscador_es" (Persona 2: análisis del español).
+
+  Campos acordados en division_proyecto_buscador_solr.md, sección 4:
+    id, url, domain, category, language  -> string (sin analizar, facetables)
+    title, content, description           -> text_es (analizador de español)
+    crawled_at                            -> pdate
+
+  Campos DERIVADOS (los llena Solr con copyField; el crawler no los envía):
+    title_nosyn, description_nosyn, content_nosyn -> text_es_nosyn
+        Igual que text_es pero SIN sinónimos. Permiten a Persona 3 respetar
+        expand_synonyms=false consultando estos campos en lugar de los
+        originales (los sinónimos de text_es se aplican siempre al consultar).
+    spell -> text_spell
+        Texto sin stemming ni stopwords para SpellCheckComponent (Persona 4):
+        así las correcciones sugeridas son palabras reales ("programación") y
+        no raíces ("programacion" / "program").
+
+  Los valores ORIGINALES se conservan: los campos de texto son stored="true",
+  y el análisis solo afecta al índice invertido, no al valor almacenado.
+-->
+<schema name="buscador_es" version="1.6">
+
+  <uniqueKey>id</uniqueKey>
+
+  <!-- ===================== Tipos básicos ===================== -->
+  <fieldType name="string" class="solr.StrField" sortMissingLast="true" docValues="true"/>
+  <fieldType name="plong"  class="solr.LongPointField" docValues="true"/>
+  <fieldType name="pdate"  class="solr.DatePointField" docValues="true"/>
+
+  <!-- ===================== text_es =====================
+       Orden de los filtros y motivo de cada uno:
+         0. PatternReplaceChar  quita caracteres invisibles y tildes
+                                descompuestas antes de tokenizar.
+         1. StandardTokenizer   divide en palabras (reglas Unicode UAX#29).
+         2. LowerCase           "Python" y "python" son el mismo término.
+         3. ASCIIFolding        "canción" = "cancion": las búsquedas funcionan
+                                con o sin acentos. Va ANTES de stopwords y
+                                sinónimos, por eso esos archivos se escriben
+                                sin acentos.
+         4. SynonymGraph        (solo CONSULTA) expande "coche" a
+                                "automovil | auto | carro". Se usa solo al
+                                consultar porque así: no hace falta reindexar
+                                al cambiar sinónimos, el índice no crece, y
+                                las frases de varias palabras funcionan bien
+                                (en indexación requeriría FlattenGraphFilter).
+                                Va antes de stopwords para que frases como
+                                "base de datos" se reconozcan completas.
+         5. Stop                elimina palabras vacías (stopwords_es.txt).
+         6. SpanishLightStem    reduce género y número: "gatas" -> "gat".
+
+       La única diferencia entre indexación y consulta es el paso 4, de modo
+       que un término se transforma igual al indexar y al buscar.
+       La implementación equivalente en Python está en
+       backend/app/preprocessing/preprocessing.py.
+  -->
+  <fieldType name="text_es" class="solr.TextField" positionIncrementGap="100">
+    <analyzer type="index">
+      <!-- Antes de tokenizar: quita caracteres invisibles (guion suave,
+           espacio de ancho cero, BOM) y tildes en forma DESCOMPUESTA
+           (U+0300-U+036F). Sin esto, "informa&#xAD;ción" se indexaría con el
+           carácter invisible dentro y nunca coincidiría con "informacion".
+           Equivale a normalize_text() + remove_accents() de Python. -->
+      <charFilter class="solr.PatternReplaceCharFilterFactory"
+                  pattern="[\u00AD\u200B-\u200D\uFEFF\u0300-\u036F]" replacement=""/>
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.ASCIIFoldingFilterFactory" preserveOriginal="false"/>
+      <filter class="solr.StopFilterFactory" ignoreCase="true" words="stopwords_es.txt" format="wordset"/>
+      <filter class="solr.SpanishLightStemFilterFactory"/>
+    </analyzer>
+    <analyzer type="query">
+      <!-- Antes de tokenizar: quita caracteres invisibles (guion suave,
+           espacio de ancho cero, BOM) y tildes en forma DESCOMPUESTA
+           (U+0300-U+036F). Sin esto, "informa&#xAD;ción" se indexaría con el
+           carácter invisible dentro y nunca coincidiría con "informacion".
+           Equivale a normalize_text() + remove_accents() de Python. -->
+      <charFilter class="solr.PatternReplaceCharFilterFactory"
+                  pattern="[\u00AD\u200B-\u200D\uFEFF\u0300-\u036F]" replacement=""/>
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.ASCIIFoldingFilterFactory" preserveOriginal="false"/>
+      <!-- tokenizerFactory: las entradas de synonyms_es.txt se dividen con el
+           mismo tokenizador que las consultas, así "e-mail" coincidiría. -->
+      <filter class="solr.SynonymGraphFilterFactory" synonyms="synonyms_es.txt"
+              ignoreCase="true" expand="true" format="solr"
+              tokenizerFactory="solr.StandardTokenizerFactory"/>
+      <filter class="solr.StopFilterFactory" ignoreCase="true" words="stopwords_es.txt" format="wordset"/>
+      <filter class="solr.SpanishLightStemFilterFactory"/>
+    </analyzer>
+  </fieldType>
+
+  <!-- text_es sin sinónimos (para expand_synonyms=false). -->
+  <fieldType name="text_es_nosyn" class="solr.TextField" positionIncrementGap="100">
+    <analyzer>
+      <!-- Antes de tokenizar: quita caracteres invisibles (guion suave,
+           espacio de ancho cero, BOM) y tildes en forma DESCOMPUESTA
+           (U+0300-U+036F). Sin esto, "informa&#xAD;ción" se indexaría con el
+           carácter invisible dentro y nunca coincidiría con "informacion".
+           Equivale a normalize_text() + remove_accents() de Python. -->
+      <charFilter class="solr.PatternReplaceCharFilterFactory"
+                  pattern="[\u00AD\u200B-\u200D\uFEFF\u0300-\u036F]" replacement=""/>
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.ASCIIFoldingFilterFactory" preserveOriginal="false"/>
+      <filter class="solr.StopFilterFactory" ignoreCase="true" words="stopwords_es.txt" format="wordset"/>
+      <filter class="solr.SpanishLightStemFilterFactory"/>
+    </analyzer>
+  </fieldType>
+
+  <!-- Texto mínimamente procesado para el corrector ortográfico. -->
+  <fieldType name="text_spell" class="solr.TextField" positionIncrementGap="100">
+    <analyzer>
+      <!-- Solo caracteres invisibles: aquí se conservan los acentos. -->
+      <charFilter class="solr.PatternReplaceCharFilterFactory"
+                  pattern="[\u00AD\u200B-\u200D\uFEFF]" replacement=""/>
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+    </analyzer>
+  </fieldType>
+
+  <!-- ===================== Campos acordados ===================== -->
+  <field name="id"          type="string"  indexed="true" stored="true" required="true" multiValued="false"/>
+  <field name="url"         type="string"  indexed="true" stored="true" multiValued="false"/>
+  <field name="title"       type="text_es" indexed="true" stored="true" multiValued="false"/>
+  <field name="content"     type="text_es" indexed="true" stored="true" multiValued="false"/>
+  <field name="description" type="text_es" indexed="true" stored="true" multiValued="false"/>
+  <field name="domain"      type="string"  indexed="true" stored="true" multiValued="false"/>
+  <field name="category"    type="string"  indexed="true" stored="true" multiValued="false"/>
+  <field name="language"    type="string"  indexed="true" stored="true" multiValued="false"/>
+  <field name="crawled_at"  type="pdate"   indexed="true" stored="true" multiValued="false"/>
+
+  <!-- Requerido por Solr para el registro de actualizaciones (no tocar). -->
+  <field name="_version_" type="plong" indexed="false" stored="false"/>
+
+  <!-- ===================== Campos derivados ===================== -->
+  <field name="title_nosyn"       type="text_es_nosyn" indexed="true" stored="false" multiValued="false"/>
+  <field name="description_nosyn" type="text_es_nosyn" indexed="true" stored="false" multiValued="false"/>
+  <field name="content_nosyn"     type="text_es_nosyn" indexed="true" stored="false" multiValued="false"/>
+  <field name="spell"             type="text_spell"    indexed="true" stored="false" multiValued="true"/>
+
+  <copyField source="title"       dest="title_nosyn"/>
+  <copyField source="description" dest="description_nosyn"/>
+  <copyField source="content"     dest="content_nosyn"/>
+  <copyField source="title"       dest="spell"/>
+  <copyField source="description" dest="spell"/>
+  <copyField source="content"     dest="spell"/>
+
+</schema>
