@@ -1,1 +1,90 @@
-# Añadir aquí los grupos de sinónimos en español utilizados para expandir consultas.
+# Sinónimos del español para la expansión semántica de consultas (text_es).
+#
+# Solr los aplica con SynonymGraphFilterFactory SOLO en el analizador de
+# CONSULTA: buscar "coche" también encuentra documentos con "automóvil",
+# "auto" o "carro". Python lee este mismo archivo (app/semantic/synonyms.py).
+#
+# ---------------------------------------------------------------------------
+# CÓMO AGREGAR SINÓNIMOS
+# ---------------------------------------------------------------------------
+# 1. Escribe un grupo por línea con los términos separados por comas:
+#        coche, automovil, auto, carro
+#    Todos los términos del grupo se vuelven equivalentes entre sí.
+#
+# 2. Para una relación en UN solo sentido usa "=>":
+#        pc => computadora
+#    "pc" busca "computadora", pero "computadora" no busca "pc".
+#    (Si quieres conservar el término original, inclúyelo a la derecha:
+#     pc => pc, computadora).
+#
+# 3. Se permiten frases de varias palabras: "telefono movil, celular".
+#
+# 4. Reglas obligatorias (las comprueba validate_synonyms()):
+#      * SIN ACENTOS ni "ñ": escribe "automovil", no "automóvil". El
+#        analizador quita los acentos ANTES de aplicar los sinónimos, así que
+#        una entrada acentuada nunca coincidiría. Las consultas con acento
+#        ("automóvil") sí funcionan, porque se pliegan igual.
+#      * Sin términos vacíos (",," o coma final) y sin repetir un término en
+#        la misma línea.
+#      * Un grupo con comas necesita al menos dos términos.
+#      * Evita usar stopwords como sinónimo (p. ej. "de" sola): se eliminarían.
+#
+# 5. Valida y aplica los cambios:
+#        cd backend
+#        python -c "from app.semantic.synonyms import find_synonym_errors as f; print(f('../solr/config/synonyms_es.txt') or 'OK')"
+#        python -m pytest tests/test_synonyms.py -q
+#    Después recarga el core para que Solr lea el archivo:
+#        curl "http://localhost:8983/solr/admin/cores?action=RELOAD&core=buscador_es"
+#    No hace falta reindexar: los sinónimos solo se usan al consultar.
+#
+# Las líneas vacías y las que empiezan por "#" se ignoran.
+# ---------------------------------------------------------------------------
+
+# --- Ejemplos del documento de división del proyecto ---
+automovil, coche, auto, carro
+computadora, ordenador, pc, computador
+telefono movil, celular, telefono celular
+inteligencia artificial, ia
+
+# --- Tecnología ---
+internet, red
+aplicacion, app
+programa, software
+correo electronico, email, correo
+pagina web, sitio web, web
+contrasena, clave, password
+base de datos, bd
+
+# --- Gobierno y administración (corpus gob.mx / INEGI) ---
+gobierno, administracion publica
+tramite, gestion
+impuesto, tributo, contribucion
+ley, norma, legislacion
+presidente, mandatario
+ciudadano, habitante, poblador
+estadistica, datos estadisticos
+censo, empadronamiento
+encuesta, sondeo
+
+# --- Economía ---
+dinero, efectivo
+empleo, trabajo, ocupacion
+empresa, compania, negocio
+precio, costo, valor
+inflacion, carestia
+
+# --- Salud y educación ---
+medico, doctor
+hospital, clinica, sanatorio
+enfermedad, padecimiento, afeccion
+escuela, colegio, plantel
+alumno, estudiante
+maestro, profesor, docente
+
+# --- Vida cotidiana ---
+casa, vivienda, hogar, domicilio
+nino, infante, menor
+comida, alimento, alimentacion
+agua potable, agua de consumo
+camion, autobus, bus
+noticia, informacion
