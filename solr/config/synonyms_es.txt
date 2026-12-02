@@ -1,0 +1,1 @@
+# Añadir aquí los grupos de sinónimos en español utilizados para expandir consultas.
