@@ -1,1 +1,0 @@
-# Añadir aquí las palabras vacías en español utilizadas por el analizador de Solr.
