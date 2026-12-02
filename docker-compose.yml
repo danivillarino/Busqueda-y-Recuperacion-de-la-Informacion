@@ -25,8 +25,14 @@ services:
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
       ENABLE_CRAWLER_API: "true"
       CRAWLER_ALLOWED_HOSTS: gob.mx,inegi.org.mx,elpais.com
+      AUTO_CRAWLER_ENABLED: "true"
+      AUTO_CRAWLER_MAX_PAGES: "10"
+      AUTO_CRAWLER_MAX_DEPTH: "1"
+      SEED_URLS_FILE: "/app/data/seed_urls.txt"
     ports:
       - "8000:8000"
+    volumes:
+      - ./data/seed_urls.txt:/app/data/seed_urls.txt:ro
     depends_on:
       solr:
         condition: service_healthy

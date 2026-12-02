@@ -23,3 +23,7 @@ CRAWLER_ALLOWED_HOSTS = tuple(
     for host in os.getenv("CRAWLER_ALLOWED_HOSTS", "").split(",")
     if host.strip()
 )
+AUTO_CRAWLER_ENABLED = os.getenv("AUTO_CRAWLER_ENABLED", "false").lower() == "true"
+SEED_URLS_FILE = os.getenv("SEED_URLS_FILE", "data/seed_urls.txt")
+AUTO_CRAWLER_MAX_PAGES = int(os.getenv("AUTO_CRAWLER_MAX_PAGES", "10"))
+AUTO_CRAWLER_MAX_DEPTH = int(os.getenv("AUTO_CRAWLER_MAX_DEPTH", "1"))

@@ -123,8 +123,14 @@ base de datos
 
 ## Ejecutar el crawling
 
-Las páginas de `data/seed_urls.txt` no se descargan automáticamente al iniciar
-Docker. Para rastrear e indexar esas páginas, abre
+Las páginas de `data/seed_urls.txt` se descargan automáticamente al iniciar
+Docker en la configuración actual, porque `AUTO_CRAWLER_ENABLED=true` está
+definido en Docker Compose. Para desactivarlo, cambia esa variable a `false`.
+La ejecución se realiza en segundo
+plano al iniciar el backend y puede repetir el rastreo al reiniciarlo; Solr
+deduplica los documentos por URL.
+
+Para rastrear e indexar manualmente esas páginas, abre
 <http://localhost:8000/docs>, usa `POST /api/crawler/run` y envía:
 
 ```json
